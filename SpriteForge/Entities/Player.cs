@@ -106,6 +106,4 @@ public class Player : Entity {
         get => gold;
         set => gold = value < 0 ? 0 : value; // Prevent negative gold
     }
-    
-    
 }

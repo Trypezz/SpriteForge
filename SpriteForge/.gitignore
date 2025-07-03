@@ -4,6 +4,8 @@ obj/
 
 # Rider project files
 .idea/
+.idea\
+.idea
 *.sln.iml
 
 # User-specific files

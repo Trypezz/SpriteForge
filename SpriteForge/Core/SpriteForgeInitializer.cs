@@ -24,9 +24,9 @@ public class SpriteForgeInitializer {
     }
     
     /// <summary>
-    /// Sets the width of the window.
+    /// Sets the height of the window.
     /// </summary>
-    /// <param name="width">The desired width of the window</param>
+    /// <param name="height">The desired height of the window</param>
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetHeight(int height) {
         _height = height;

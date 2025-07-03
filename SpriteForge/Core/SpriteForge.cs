@@ -1,5 +1,4 @@
-﻿using System.Data;
-using Raylib_cs;
+﻿using Raylib_cs;
 using SpriteForge.Entities;
 
 namespace SpriteForge.Core;
@@ -154,7 +153,7 @@ public class SpriteForge {
         _entities.Remove(entity);
     }
 
-    public void RemoveEntites(params Entity[] entitiesToRemove) {
+    public void RemoveEntities(params Entity[] entitiesToRemove) {
         foreach (Entity entity in entitiesToRemove) {
             _entities.Remove(entity);
         }
