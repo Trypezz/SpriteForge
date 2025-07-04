@@ -1,7 +1,7 @@
 ﻿namespace SpriteForge.Config;
 
 /// <summary>
-/// The Configuration class serves as a centralized configuration manager for the SpriteForge application.
+/// The Configuration class serves as a centralized configuration manager for the SpriteForge Engine.
 /// </summary>
 public static class Configuration {
     public static int WindowWidth { get; set; } = 800; // Default width of the Window

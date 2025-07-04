@@ -12,7 +12,7 @@ public class Application {
         NPC n = new EntityCreator()
             .SetName("NPC")
             .SetPosition(100, 100)
-            .Build<NPC>();
+            .Create<NPC>();
         
         Player p = new EntityCreator()
             .SetName("Player")
@@ -20,10 +20,10 @@ public class Application {
             .SetMaxHp(100)
             .SetControllable(true)
             .SetPosition(200, 200)
-            .Build<Player>();
+            .Create<Player>();
         
         SpriteForge spriteForge = new SpriteForgeInitializer()
-            .Build();
+            .Create();
         
         spriteForge.AddEntities(n, p);
         

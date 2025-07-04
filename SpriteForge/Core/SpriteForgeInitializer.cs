@@ -4,7 +4,7 @@ namespace SpriteForge.Core;
 
 /// <summary>
 /// The SpriteForgeInitializer class serves as a builder for the SpriteForge class.
-/// It enables a fluid API for configuring window parameters such as width, height, title, FPS, and more.
+/// It enables a fluid API for configuring window parameters.
 /// </summary>
 public class SpriteForgeInitializer {
     private int _width = Configuration.WindowWidth;
@@ -91,7 +91,7 @@ public class SpriteForgeInitializer {
     /// Creates a new instance of the SpriteForge class with the configured values.
     /// </summary>
     /// <returns>A new instance of the SpriteForge class</returns>
-    public SpriteForge Build() {
+    public SpriteForge Create() {
         return new SpriteForge(_width, _height, _title, _targetFps, _showFps, _enableLowLevelLogs);
     }
 }

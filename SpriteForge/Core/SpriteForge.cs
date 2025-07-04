@@ -92,7 +92,7 @@ public class SpriteForge {
     /// <summary>
     /// Updates everything in every frame depending on the DeltaTime
     /// </summary>
-    /// <param name="deltaTime"></param>
+    /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
     private void Update(float deltaTime) {
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime);
@@ -137,7 +137,7 @@ public class SpriteForge {
     /// <summary>
     /// Adds an entity to the game
     /// </summary>
-    /// <param name="entity"></param>
+    /// <param name="entity">The single Entity you want to add to SpriteForge.</param>
     public void AddEntity(Entity entity) {
         _entities.Add(entity);
     }
@@ -145,7 +145,16 @@ public class SpriteForge {
     /// <summary>
     /// Adds multiple entities to the game at once
     /// </summary>
-    /// <param name="entitiesToAdd"></param>
+    /// <param name="entitiesToAdd">Here you can add multiple Entities at once.</param>
+    /// <example>
+    /// <code>
+    /// // You can add multiple entities like this:
+    /// spriteForge.AddEntities(entity1, entity2);
+    /// spriteForge.AddEntities(entity1, entity2, entity3);
+    /// // Or you can also use an array:
+    /// spriteForge.AddEntities(new Entity[] { entity1, entity2, entity3 });
+    /// </code>
+    /// </example>
     public void AddEntities(params Entity[] entitiesToAdd) {
         foreach (Entity entity in entitiesToAdd) {
             _entities.Add(entity);
