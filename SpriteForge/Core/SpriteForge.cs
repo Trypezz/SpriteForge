@@ -68,7 +68,7 @@ public class SpriteForge {
         PrintBanner();
         Console.WriteLine("[SpriteForge] Initiating SpriteForge...");
         if (!_enableLowLevelLogs) {
-            Console.WriteLine("[SpriteForge] Low-Level_Logs: Disabled");
+            Console.WriteLine("[SpriteForge] Low-Level-Logs: Disabled");
             Raylib.SetTraceLogLevel(TraceLogLevel.None);
         }
         else {

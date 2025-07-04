@@ -1,4 +1,5 @@
-﻿using SpriteForge.Config;
+﻿using System.Reflection;
+using SpriteForge.Config;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -23,6 +24,7 @@ public class EntityCreator {
     private bool _hasCustomPos = false;
 
     private readonly Dictionary<Type, Func<Entity>> _builders;
+    private static readonly HashSet<Type> _registeredTypes = new();
 
     public EntityCreator() {
         _builders = new Dictionary<Type, Func<Entity>> {
@@ -95,6 +97,31 @@ public class EntityCreator {
         return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
     }
 
+    /// <summary>
+    /// Registers a custom entity type for use with the Build&lt;T&gt;() method.
+    /// Your class must extend Entity and have a compatible constructor.
+    /// </summary>
+    /// <typeparam name="T">The custom entity type</typeparam>
+    /// <returns>True if registration was successful, false otherwise</returns>
+    public static bool RegisterEntityType<T>() where T : Entity {
+        ConstructorInfo? ctor = typeof(T).GetConstructor([
+            typeof(string), typeof(int), typeof(int),
+            typeof(bool), typeof(bool),
+            typeof(int), typeof(int), typeof(int), typeof(int)
+        ]);
+
+        if (ctor == null) {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine($"[SpriteForge] ERROR:\nNo suitable constructor found for entity type '{typeof(T).Name}'.");
+            Console.ResetColor();
+            return false;
+        }
+
+        _registeredTypes.Add(typeof(T));
+        Console.WriteLine($"[SpriteForge] Registered entity type: {typeof(T).Name}");
+        return true;
+    }
+
     
     /// <summary>
     /// This method builds an entity of type T.
@@ -112,6 +139,22 @@ public class EntityCreator {
 
         if (_builders.TryGetValue(typeof(T), out var builder)) {
             return (T)builder();
+        }
+
+        if (_registeredTypes.Contains(typeof(T))) {
+            ConstructorInfo? ctor = typeof(T).GetConstructor([
+                typeof(string), typeof(int), typeof(int),
+                typeof(bool), typeof(bool),
+                typeof(int), typeof(int), typeof(int), typeof(int)
+            ]);
+            
+            if (ctor != null) {
+                return (T)ctor.Invoke([
+                    _name, _hp, _maxHp,
+                    _isCollidable, _isControllable,
+                    _x, _y, _width, _height
+                ]);
+            }
         }
         
         Console.ForegroundColor = ConsoleColor.Yellow;
