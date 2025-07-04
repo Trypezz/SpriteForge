@@ -1,17 +1,19 @@
-﻿namespace SpriteForge.Core;
+﻿using SpriteForge.Config;
+
+namespace SpriteForge.Core;
 
 /// <summary>
 /// The SpriteForgeInitializer class serves as a builder for the SpriteForge class.
 /// It enables a fluid API for configuring window parameters such as width, height, title, FPS, and more.
 /// </summary>
 public class SpriteForgeInitializer {
-    private int _width = 800; // Default width of the Window
-    private int _height = 600; // Default height of the Window
-    private string _title = "SpriteForge"; // Default title of the Window
-    private int _targetFps = 60; // Default target FPS
-    private bool _showFps = true; // Default for showing FPS
+    private int _width = Configuration.WindowWidth;
+    private int _height = Configuration.WindowHeight;
+    private string _title = Configuration.WindowTitle;
+    private int _targetFps = Configuration.TargetFps;
+    private bool _showFps = Configuration.ShowFps;
     // This is mostly for experienced users
-    private bool _enableLowLevelLogs = false; // Default for showing Low-Level-Log
+    private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
     
     /// <summary>
     /// Sets the width of the window.

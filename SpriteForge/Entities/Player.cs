@@ -1,4 +1,5 @@
 ﻿using Raylib_cs;
+using SpriteForge.Entities.BaseType;
 
 namespace SpriteForge.Entities;
 
@@ -9,7 +10,16 @@ public class Player : Entity {
     private int gold;
     private float movementSpeed = 200f; // Default movement speed
     
-    public Player(string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int width, int height)
+    public Player(
+        string name,
+        int hp,
+        int maxHp,
+        bool isCollidable,
+        bool isControllable,
+        int x,
+        int y,
+        int width,
+        int height)
         : base(name, hp, maxHp, isCollidable, isControllable, x, y, width, height) {
         InitPlayer();
     }
@@ -24,17 +34,17 @@ public class Player : Entity {
     public override void Update(float deltaTime) {
         // Player-specific update logic
         if (IsControllable) {
-            int dx = 0, dy = 0;
-            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= 1;
-            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += 1;
-            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1;
-            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1;
+            float dx = 0, dy = 0;
+            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= 1f;
+            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += 1f;
+            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f;
+            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f;
             
             // Normalize movement vector
             if (dx != 0 && dy != 0) {
                 float inverse = 1f / (float)Math.Sqrt(2);
-                dx = (int)(dx * inverse);
-                dy = (int)(dy * inverse);
+                dx *= inverse;
+                dy *= inverse;
             }
             
             // Update position based on movement speed and delta time

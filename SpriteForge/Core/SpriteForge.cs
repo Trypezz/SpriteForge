@@ -1,5 +1,6 @@
 ﻿using Raylib_cs;
-using SpriteForge.Entities;
+using SpriteForge.Entities.BaseType;
+using SpriteForge.Utils;
 
 namespace SpriteForge.Core;
 
@@ -80,8 +81,11 @@ public class SpriteForge {
         Raylib.SetTargetFPS(_targetFps);
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
-        if (_entities.Count > 0) {
-            Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count);
+        if (_entities.Count > 0 && !_entities.Any(entity => entity == null)) {
+            Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count + "\n");
+        }
+        else {
+            Console.WriteLine("\n[SpriteForge] Entities: 0\n");
         }
     }
 
@@ -90,7 +94,7 @@ public class SpriteForge {
     /// </summary>
     /// <param name="deltaTime"></param>
     private void Update(float deltaTime) {
-        foreach (Entity entity in _entities) {
+        foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime);
         }
     }
@@ -103,6 +107,10 @@ public class SpriteForge {
         Raylib.ClearBackground(Color.DarkGray);
         // Rendering Components
         foreach (Entity entity in _entities) {
+            if (entity == null) {
+                ShowEntityError();
+                continue;
+            }
             entity.Render();
         }
         
@@ -117,7 +125,7 @@ public class SpriteForge {
     /// <para>Closes AudioDevice</para>
     /// <para>Closes Window</para>
     /// </summary>
-    private void ShutdownSpriteForge() {
+    private static void ShutdownSpriteForge() {
         Console.WriteLine("[SpriteForge] Initiating Shutdown...");
         Raylib.CloseAudioDevice();
         Console.WriteLine("[SpriteForge] Audio Disabled");
@@ -185,21 +193,30 @@ public class SpriteForge {
     public void ShowFPS(bool showFps) {
         this._showFps = showFps;
     }
+    
+    private void ShowEntityError() {
+        const string message = "⚠ Missing Entity";
+        const int fontSize = 20;
+        Helper.DrawCenteredText(message, fontSize, Color.Yellow);
 
-    private void PrintBanner() {
-        const string Banner = @"
+    }
 
- _____            _ _      ______                   
-/  ___|          (_) |     |  ___|                  
-\ `--. _ __  _ __ _| |_ ___| |_ ___  _ __ __ _  ___ 
- `--. \ '_ \| '__| | __/ _ \  _/ _ \| '__/ _` |/ _ \
-/\__/ / |_) | |  | | ||  __/ || (_) | | | (_| |  __/
-\____/| .__/|_|  |_|\__\___\_| \___/|_|  \__, |\___|
-      | |       » Powered by Raylib «     __/ |     
-      |_|       » Created by Trypezz «   |___/      
+    private static void PrintBanner() {
+        const string banner = """
 
-";
-        Console.WriteLine(Banner);
+
+                               _____            _ _      ______                   
+                              /  ___|          (_) |     |  ___|                  
+                              \ `--. _ __  _ __ _| |_ ___| |_ ___  _ __ __ _  ___ 
+                               `--. \ '_ \| '__| | __/ _ \  _/ _ \| '__/ _` |/ _ \
+                              /\__/ / |_) | |  | | ||  __/ || (_) | | | (_| |  __/
+                              \____/| .__/|_|  |_|\__\___\_| \___/|_|  \__, |\___|
+                                    | |       » Powered by Raylib «     __/ |     
+                                    |_|       » Created by Trypezz «   |___/      
+
+
+                              """;
+        Console.WriteLine(banner);
         Console.WriteLine();
     }
 }

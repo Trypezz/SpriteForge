@@ -1,7 +1,10 @@
 ﻿using Raylib_cs;
 
-namespace SpriteForge.Entities;
+namespace SpriteForge.Entities.BaseType;
 
+/// <summary>
+/// This is an abstract Entity Class. It is used to update and render Objects as Entites.
+/// </summary>
 public abstract class Entity {
     // Entity properties
     private string _name;
@@ -18,7 +21,7 @@ public abstract class Entity {
     // Hitbox properties
     private int _width;
     private int _height;
-    private Rectangle _hitbox;
+    private Rectangle Hitbox => new Rectangle(_x, _y, _width, _height);
     
     protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int width, int height) {
         _name = name;
@@ -33,18 +36,30 @@ public abstract class Entity {
         _height = height;
     }
     
+    /// <summary>
+    /// This is the Entity's base update loop to update specific things for every Entity.
+    /// </summary>
+    /// <param name="deltaTime"></param>
     public virtual void Update(float deltaTime) {
         // Default update logic, can be overridden by derived classes
     }
     
+    
+    /// <summary>
+    /// This is the Entity's base Render loop. It renders base components of every Entity.
+    /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
     }
     
+    /// <summary>
+    /// This is the Entity's base OnCollision method. It's a simple collision check between Entities if both of them are collidable.
+    /// </summary>
+    /// <param name="other"></param>
     public virtual void OnCollision(Entity other) {
         // Default collision logic, can be overridden by derived classes
         if (!_isAlive || !_isCollidable) return;
-        if (Raylib.GetCollisionRec(this.GetHitbox(), other.GetHitbox()).Width > 0) {
+        if (Raylib.GetCollisionRec(this.Hitbox, other.Hitbox).Width > 0) {
             Console.WriteLine($"{_name} collided with {other.Name}");
         }
     }
@@ -102,10 +117,5 @@ public abstract class Entity {
     public int Height {
         get => _height;
         set => _height = value;
-    }
-    
-    private Rectangle GetHitbox() {
-        _hitbox = new Rectangle(_x, _y, _width, _height);
-        return _hitbox;
     }
 }
