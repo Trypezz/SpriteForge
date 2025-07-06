@@ -19,10 +19,11 @@ public class Application {
             .SetHp(100)
             .SetMaxHp(100)
             .SetControllable(true)
-            .SetPosition(200, 200)
+            .SetPosition(0, 0)
             .Create<Player>();
         
         SpriteForge spriteForge = new SpriteForgeInitializer()
+            .SetGameDimension(GameDimension.ThreeD)
             .Create();
         
         spriteForge.AddEntities(n, p);

@@ -15,7 +15,7 @@ public class EntityCreator {
     private int _maxHp = 1;
     private bool _isCollidable = true;
     private bool _isControllable = false;
-    private int _width = 50, _height = 50;
+    private int _width = 100, _height = 100;
     private int _x = 0, _y = 0;
 
     private bool _hasCustomPos = false;
@@ -104,7 +104,7 @@ public class EntityCreator {
 
     /// <summary>
     /// Registers a custom entity type for use with the Build&lt;T&gt;() method.
-    /// Your class must extend Entity and have a compatible constructor.
+    /// Your class must extend <see cref="Entity"/> and have a compatible constructor.
     /// </summary>
     /// <typeparam name="T">The custom entity type.</typeparam>
     /// <returns>True if registration was successful, false otherwise</returns>

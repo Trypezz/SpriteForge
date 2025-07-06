@@ -1,4 +1,5 @@
-﻿using Raylib_cs;
+﻿using System.Numerics;
+using Raylib_cs;
 using SpriteForge.Entities.BaseType;
 using SpriteForge.Utils;
 
@@ -17,6 +18,10 @@ public class SpriteForge {
     private bool _showFps;
     // This is mostly for experienced users
     private bool _enableLowLevelLogs;
+
+    private readonly GameDimension _dimension;
+    private Camera3D _camera;
+    public static GameDimension Dimension { get; private set; }
     
     // Game related stuff
     private readonly List<Entity> _entities = new();
@@ -30,13 +35,16 @@ public class SpriteForge {
     /// <param name="targetFps">Target-FPS (Maximum)</param>
     /// <param name="showFps">Set to show FPS in Window.</param>
     /// <param name="enableLowLevelLogs">Set to enable Low-Level-Logs provided by Raylib</param>
-    public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs) {
+    /// <param name="dimension">Selects between 2D and 3D mode</param>
+    public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension) {
         _width = width;
         _height = height;
         _title = title;
         _targetFps = targetFps;
         _showFps = showFps;
         _enableLowLevelLogs = enableLowLevelLogs;
+        _dimension = dimension;
+        Dimension = dimension;
     }
 
     /// <summary>
@@ -81,6 +89,10 @@ public class SpriteForge {
         Raylib.SetTargetFPS(_targetFps);
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
+        if (_dimension == GameDimension.ThreeD) {
+            _camera = new Camera3D(new Vector3(0, 0, 450), new Vector3(150, 150, 0), Vector3.UnitY, 45.0f, CameraProjection.Perspective);
+        }
+
         if (_entities.Count > 0 && !_entities.Any(entity => entity == null)) {
             Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count + "\n");
         }
@@ -105,6 +117,12 @@ public class SpriteForge {
     private void Render() {
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.DarkGray);
+
+        // 3D Rendering
+        if (_dimension == GameDimension.ThreeD) {
+            Raylib.BeginMode3D(_camera);
+        }
+        
         // Rendering Components
         foreach (Entity entity in _entities) {
             if (entity == null) {
@@ -112,6 +130,12 @@ public class SpriteForge {
                 continue;
             }
             entity.Render();
+        }
+        
+        // 3D Rendering
+        if (_dimension == GameDimension.ThreeD) {
+            Raylib.EndMode3D();
+            Raylib.DrawGrid(10, 1.0f); // Draw a grid for better visibility in 3D
         }
         
         if (_showFps) {

@@ -14,6 +14,7 @@ public class SpriteForgeInitializer {
     private bool _showFps = Configuration.ShowFps;
     // This is mostly for experienced users
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
+    private GameDimension _dimension = GameDimension.TwoD;
     
     /// <summary>
     /// Sets the width of the window.
@@ -86,12 +87,22 @@ public class SpriteForgeInitializer {
         _enableLowLevelLogs = enable;
         return this;
     }
+
+    /// <summary>
+    /// Choose the game dimension (2D or 3D).
+    /// </summary>
+    /// <param name="dimension"></param>
+    /// <returns></returns>
+    public SpriteForgeInitializer SetGameDimension(GameDimension dimension) {
+        _dimension = dimension;
+        return this;
+    }
     
     /// <summary>
     /// Creates a new instance of the SpriteForge class with the configured values.
     /// </summary>
     /// <returns>A new instance of the SpriteForge class</returns>
     public SpriteForge Create() {
-        return new SpriteForge(_width, _height, _title, _targetFps, _showFps, _enableLowLevelLogs);
+        return new SpriteForge(_width, _height, _title, _targetFps, _showFps, _enableLowLevelLogs, _dimension);
     }
 }

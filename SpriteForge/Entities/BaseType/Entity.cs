@@ -1,4 +1,5 @@
-﻿using Raylib_cs;
+﻿using System.Numerics;
+using Raylib_cs;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -8,8 +9,8 @@ namespace SpriteForge.Entities.BaseType;
 public abstract class Entity {
     // Entity properties
     private string _name;
-    private int hp;
-    private int maxHp;
+    private int _hp;
+    private int _maxHp;
     private bool _isAlive;
     private bool _isCollidable;
     private bool _isControllable;
@@ -17,21 +18,23 @@ public abstract class Entity {
     // Position properties
     private int _x;
     private int _y;
+    private int _z = 0; // Only for 3D Rendering, not used in 2D
     
     // Hitbox properties
     private int _width;
     private int _height;
     private Rectangle Hitbox => new Rectangle(_x, _y, _width, _height);
     
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int width, int height) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int width, int height, int z = 0) {
         _name = name;
-        this.hp = hp;
-        this.maxHp = maxHp;
+        this._hp = hp;
+        this._maxHp = maxHp;
         _isAlive = hp > 0;
         _isCollidable = isCollidable;
         _isControllable = isControllable;
         _x = x;
         _y = y;
+        _z = z; // Not used in 2D, but can be useful for 3D entities
         _width = width;
         _height = height;
     }
@@ -50,6 +53,12 @@ public abstract class Entity {
     /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
+        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+            Raylib.DrawCube(new Vector3(_x, _y, _z), _width, _height, _width, Color.White);
+        }
+        else {
+            Raylib.DrawRectangle(_x, _y , _width, _height, Color.White);
+        }
     }
     
     /// <summary>
@@ -72,16 +81,16 @@ public abstract class Entity {
     }
     
     public int Hp {
-        get => hp;
+        get => _hp;
         set {
-            hp = value;
-            _isAlive = hp > 0;
+            _hp = value;
+            _isAlive = _hp > 0;
         }
     }
     
     public int MaxHp {
-        get => maxHp;
-        set => maxHp = value;
+        get => _maxHp;
+        set => _maxHp = value;
     }
     
     public bool IsAlive {
@@ -107,6 +116,11 @@ public abstract class Entity {
     public int Y {
         get => _y;
         set => _y = value;
+    }
+    
+    public int Z {
+        get => _z;
+        set => _z = value; // Not used in 2D, but can be useful for 3D entities
     }
     
     public int Width {
