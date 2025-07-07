@@ -26,6 +26,7 @@ public static class Configuration {
     // 3D Stuff
     /// <summary>
     /// This is the world unit size for 3D games.
+    /// Default is 64, which means 1 world unit equals 64 pixels.
     /// </summary>
     public static int WorldUnit { get; set; } = 64; // Default world unit size for 3D games
     

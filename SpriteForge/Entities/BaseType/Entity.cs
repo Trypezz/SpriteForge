@@ -26,7 +26,7 @@ public abstract class Entity {
     private int _height;
     private Rectangle Hitbox => new Rectangle(_x, _y, _width, _height);
     
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int width, int height, int z = 0) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height) {
         _name = name;
         this._hp = hp;
         this._maxHp = maxHp;

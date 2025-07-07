@@ -16,7 +16,8 @@ public class EntityCreator {
     private bool _isCollidable = true;
     private bool _isControllable = false;
     private int _width = 1 * Configuration.WorldUnit, _height = 1 * Configuration.WorldUnit;
-    private int _x = Configuration.WorldCenterX, _y = Configuration.WorldUnit / 2, _z = 0; // Z is only used for 3D entities, not for 2D
+    private int _x = 0, _y = 0;
+    private int _z = 0; // Z is only used for 3D entities, not for 2D
 
     private bool _hasCustomPos = false;
 
@@ -81,12 +82,7 @@ public class EntityCreator {
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetPosition(int x, int y) {
         _x = x;
-        if (y == 0) {
-            _y = Configuration.WorldUnit / 2; // Default Y so not inside the ground
-        }
-        else {
-            _y = y;
-        }
+        _y = y;
         _hasCustomPos = true;
         return this;
     }
@@ -100,12 +96,7 @@ public class EntityCreator {
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetPosition(int x, int y, int z) {
         _x = x;
-        if (y == 0) {
-            _y = Configuration.WorldUnit / 2; // Default Y so not inside the ground
-        }
-        else {
-            _y = y;
-        }
+        _y = y;
         _z = z; // Z is only used for 3D entities
         _hasCustomPos = true;
         return this;
@@ -129,11 +120,11 @@ public class EntityCreator {
     }
     
     private Player BuildPlayer() {
-        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
+        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
     }
 
     private Enemy BuildEnemy() {
-        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
+        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
     }
 
     /// <summary>
@@ -152,7 +143,7 @@ public class EntityCreator {
         ConstructorInfo? ctor = typeof(T).GetConstructor([
             typeof(string), typeof(int), typeof(int),
             typeof(bool), typeof(bool),
-            typeof(int), typeof(int), typeof(int), typeof(int)
+            typeof(int), typeof(int), typeof(int), typeof(int), typeof(int)
         ]);
 
         if (ctor == null) {
@@ -178,8 +169,8 @@ public class EntityCreator {
     /// <exception cref="EntityTypeNotFound">If this exception occurs, SpriteForge will currently return a null type to prevent crashing. I'm working on a solution for that.</exception>
     public T Create<T>() where T : Entity {
         if (!_hasCustomPos) {
-            _x = Configuration.WorldCenterX - _width / 2;
-            _y = Configuration.WorldCenterY - _height / 2;
+            _x = Configuration.WorldCenterX;
+            _y = 0;
         }
 
         if (_builders.TryGetValue(typeof(T), out var builder)) {
@@ -190,14 +181,14 @@ public class EntityCreator {
             ConstructorInfo? ctor = typeof(T).GetConstructor([
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
-                typeof(int), typeof(int), typeof(int), typeof(int)
+                typeof(int), typeof(int), typeof(int), typeof(int), typeof(int)
             ]);
             
             if (ctor != null) {
                 return (T)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
-                    _x, _y, _width, _height
+                    _x, _y, _z, _width, _height
                 ]);
             }
         }

@@ -21,9 +21,10 @@ public class Player : Entity {
         bool isControllable,
         int x,
         int y,
+        int z,
         int width,
         int height)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, width, height) {
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
         InitPlayer();
     }
     
