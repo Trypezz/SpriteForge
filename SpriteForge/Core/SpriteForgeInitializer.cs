@@ -16,6 +16,10 @@ public class SpriteForgeInitializer {
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
     private GameDimension _dimension = GameDimension.TwoD;
     
+    private int _worldWidth = Configuration.WorldWidth;
+    private int _worldHeight = Configuration.WorldHeight;
+    private int _worldDepth = Configuration.WorldDepth;
+    
     /// <summary>
     /// Sets the width of the window.
     /// </summary>
@@ -59,6 +63,28 @@ public class SpriteForgeInitializer {
     }
     
     /// <summary>
+    /// Sets the size of the world in which the game takes place.
+    /// </summary>
+    /// <param name="width">World width</param>
+    /// <param name="height">World height</param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetWorldSize(int width, int height) {
+        _worldWidth = width;
+        _worldHeight = height;
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the depth of the world (only used for 3D games).
+    /// </summary>
+    /// <param name="depth">World depth</param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetWorldDepth(int depth) {
+        _worldDepth = depth;
+        return this;
+    }
+    
+    /// <summary>
     /// Sets the target FPS (frames per second).
     /// </summary>
     /// <param name="targetFps">The desired target FPS</param>
@@ -91,10 +117,10 @@ public class SpriteForgeInitializer {
     /// <summary>
     /// Choose the game dimension (2D or 3D).
     /// </summary>
-    /// <param name="dimension"></param>
-    /// <returns></returns>
-    public SpriteForgeInitializer SetGameDimension(GameDimension dimension) {
-        _dimension = dimension;
+    /// <param name="enable">Sets whether the game should render in 3D or 2D</param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer RenderIn3D(bool enable) {
+        _dimension = enable ? GameDimension.ThreeD : GameDimension.TwoD;
         return this;
     }
     
@@ -103,6 +129,16 @@ public class SpriteForgeInitializer {
     /// </summary>
     /// <returns>A new instance of the SpriteForge class</returns>
     public SpriteForge Create() {
-        return new SpriteForge(_width, _height, _title, _targetFps, _showFps, _enableLowLevelLogs, _dimension);
+        return new SpriteForge(
+            _width,
+            _height,
+            _title,
+            _targetFps,
+            _showFps,
+            _enableLowLevelLogs,
+            _dimension,
+            _worldWidth,
+            _worldHeight,
+            _worldDepth);
     }
 }

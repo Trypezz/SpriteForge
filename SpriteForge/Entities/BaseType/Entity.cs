@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Raylib_cs;
+using SpriteForge.Config;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -58,6 +59,10 @@ public abstract class Entity {
         }
         else {
             Raylib.DrawRectangle(_x, _y , _width, _height, Color.White);
+        }
+        
+        if (Configuration.EnableDebugMode) {
+            Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 75, 10, Color.White);
         }
     }
     

@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Raylib_cs;
+using SpriteForge.Config;
 using SpriteForge.Entities.BaseType;
 
 namespace SpriteForge.Entities;
@@ -64,6 +65,12 @@ public class Player : Entity {
             X += (int)(dx * movementSpeed * deltaTime);
             Y += (int)(dy * movementSpeed * deltaTime);
             Z += (int)(dz * movementSpeed * deltaTime); // Only for 3D
+            
+            // Clamp player position to the world boundaries
+            X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
+            Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
+            if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD)
+                Z = Math.Clamp(Z, 0, Configuration.WorldDepth);
         }
         
         if (xp >= maxXp) {

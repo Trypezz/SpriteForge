@@ -144,8 +144,8 @@ public class EntityCreator {
     /// <exception cref="EntityTypeNotFound">If this exception occurs, SpriteForge will currently return a null type to prevent crashing. I'm working on a solution for that.</exception>
     public T Create<T>() where T : Entity {
         if (!_hasCustomPos) {
-            _x = Configuration.CenterX - _width / 2;
-            _y = Configuration.CenterY - _height / 2;
+            _x = Configuration.WorldCenterX - _width / 2;
+            _y = Configuration.WorldCenterY - _height / 2;
         }
 
         if (_builders.TryGetValue(typeof(T), out var builder)) {

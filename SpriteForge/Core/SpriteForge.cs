@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Raylib_cs;
+using SpriteForge.Entities;
 using SpriteForge.Entities.BaseType;
 using SpriteForge.Utils;
 
@@ -20,7 +21,13 @@ public class SpriteForge {
     private bool _enableLowLevelLogs;
 
     private readonly GameDimension _dimension;
-    private Camera3D _camera;
+    private Camera2D _camera2D;
+    private static Camera3D _camera3D;
+    
+    private int _worldWidth;
+    private int _worldHeight;
+    private int _worldDepth;
+    private Player? _player;
     public static GameDimension Dimension { get; private set; }
     
     // Game related stuff
@@ -36,7 +43,11 @@ public class SpriteForge {
     /// <param name="showFps">Set to show FPS in Window.</param>
     /// <param name="enableLowLevelLogs">Set to enable Low-Level-Logs provided by Raylib</param>
     /// <param name="dimension">Selects between 2D and 3D mode</param>
-    public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension) {
+    /// <param name="worldWidth">Width of the World</param>
+    /// <param name="worldHeight">Height of the World</param>
+    /// <param name="worldDepth">Depth of the World</param>
+    public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
+        int worldWidth, int worldHeight, int worldDepth) {
         _width = width;
         _height = height;
         _title = title;
@@ -45,6 +56,10 @@ public class SpriteForge {
         _enableLowLevelLogs = enableLowLevelLogs;
         _dimension = dimension;
         Dimension = dimension;
+        
+        _worldWidth = worldWidth;
+        _worldHeight = worldHeight;
+        _worldDepth = worldDepth;
     }
 
     /// <summary>
@@ -90,7 +105,15 @@ public class SpriteForge {
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
         if (_dimension == GameDimension.ThreeD) {
-            _camera = new Camera3D(new Vector3(0, 0, 450), new Vector3(150, 150, 0), Vector3.UnitY, 45.0f, CameraProjection.Perspective);
+            _camera3D = new Camera3D(new Vector3(0, 0, 450), new Vector3(0, 0, 0), Vector3.UnitY, 45.0f, CameraProjection.Perspective);
+        }
+        else {
+            _camera2D = new Camera2D {
+                Offset = new Vector2(_width / 2f, _height / 2f),
+                Target = Vector2.Zero,
+                Rotation = 0,
+                Zoom = 1f
+            };
         }
 
         if (_entities.Count > 0 && !_entities.Any(entity => entity == null)) {
@@ -106,8 +129,24 @@ public class SpriteForge {
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
     private void Update(float deltaTime) {
+        UpdateCamera();
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime);
+        }
+    }
+    
+    /// <summary>
+    /// Updates the Camera depending on the Player's position
+    /// </summary>
+    private void UpdateCamera() {
+        if (_player == null) return;
+
+        if (_dimension == GameDimension.ThreeD) {
+            _camera3D.Target = new Vector3(_player.X, _player.Y, _player.Z);
+            _camera3D.Position = new Vector3(_player.X, _player.Y, _player.Z + 450);
+        }
+        else {
+            _camera2D.Target = new Vector2(_player.X + _player.Width / 2f, _player.Y + _player.Height / 2f);
         }
     }
 
@@ -120,7 +159,10 @@ public class SpriteForge {
 
         // 3D Rendering
         if (_dimension == GameDimension.ThreeD) {
-            Raylib.BeginMode3D(_camera);
+            Raylib.BeginMode3D(_camera3D);
+        }
+        else {
+            Raylib.BeginMode2D(_camera2D);
         }
         
         // Rendering Components
@@ -136,6 +178,9 @@ public class SpriteForge {
         if (_dimension == GameDimension.ThreeD) {
             Raylib.EndMode3D();
             Raylib.DrawGrid(10, 1.0f); // Draw a grid for better visibility in 3D
+        }
+        else {
+            Raylib.EndMode2D();
         }
         
         if (_showFps) {
@@ -164,6 +209,9 @@ public class SpriteForge {
     /// <param name="entity">The single Entity you want to add to SpriteForge.</param>
     public void AddEntity(Entity entity) {
         _entities.Add(entity);
+        if (entity is Player p) {
+            _player = p;
+        }
     }
 
     /// <summary>
@@ -182,6 +230,9 @@ public class SpriteForge {
     public void AddEntities(params Entity[] entitiesToAdd) {
         foreach (Entity entity in entitiesToAdd) {
             _entities.Add(entity);
+            if (entity is Player p) {
+                _player = p;
+            }
         }
     }
 
@@ -225,6 +276,10 @@ public class SpriteForge {
     /// <param name="showFps"></param>
     public void ShowFPS(bool showFps) {
         this._showFps = showFps;
+    }
+
+    public static Camera3D GetCam3D() {
+        return _camera3D;
     }
     
     private void ShowEntityError() {
