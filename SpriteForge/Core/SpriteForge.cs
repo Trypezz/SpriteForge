@@ -30,10 +30,11 @@ public class SpriteForge {
     private int _worldDepth;
     private double _nearPlane;
     private double _farPlane;
+    private bool _vsync;
     private Player? _player;
     
     // Camera control fields for 3D
-    private float _cameraYaw = 180f; // Horizontal rotation for 3D
+    private float _cameraYaw = 0f; // Horizontal rotation for 3D
     private float _cameraPitch = 45f; // Vertical rotation for 3D
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 800f; // Distance from the player in 3D
@@ -59,7 +60,7 @@ public class SpriteForge {
     /// <param name="nearPlane">Near Plane for 3D</param>
     /// <param name="farPlane">Far Plane for 3D</param>
     public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
-        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane) {
+        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync) {
         _width = width;
         _height = height;
         _title = title;
@@ -74,6 +75,8 @@ public class SpriteForge {
         _worldDepth = worldDepth;
         _nearPlane = nearPlane;
         _farPlane = farPlane;
+
+        _vsync = vsync;
     }
 
     /// <summary>
@@ -111,6 +114,15 @@ public class SpriteForge {
         else {
             Console.WriteLine("[SpriteForge] Low-Level-Logs: Enabled");
         }
+        
+        if (_vsync) {
+            Raylib.SetConfigFlags(ConfigFlags.VSyncHint);
+            Console.WriteLine("[SpriteForge] VSync: Enabled");
+        }
+        else {
+            Console.WriteLine("[SpriteForge] VSync: Disabled");
+        }
+        
         Raylib.InitWindow(_width, _height, _title);
         Console.WriteLine("[SpriteForge] Window Initialized");
         Raylib.InitAudioDevice();
@@ -213,9 +225,12 @@ public class SpriteForge {
                     ShowEntityError();
                     continue;
                 }
+                
                 entity.Render();
             }
-            Raylib.DrawGrid(150, Configuration.WorldUnit); // Draw a grid for better visibility in 3D
+
+            DrawWorldGrid();
+            
             Raylib.EndMode3D();
         }
         else {
@@ -225,21 +240,19 @@ public class SpriteForge {
                     ShowEntityError();
                     continue;
                 }
+
                 entity.Render();
             }
+
             Raylib.EndMode2D();
         }
-        
+
         // Draw Overlays
-        if (_dimension == GameDimension.ThreeD) {
-            foreach (Entity entity in _entities) {
+        if (_dimension == GameDimension.ThreeD)
+            foreach (Entity entity in _entities)
                 entity?.RenderDebugInfos(_camera3D);
-            }
-        }
-        
-        if (_showFps) {
-            Raylib.DrawFPS((int) (this._width * 0.02), (int) (this._height * 0.02));
-        }
+
+        if (_showFps) Raylib.DrawFPS((int)(_width * 0.02), (int)(_height * 0.02));
         Raylib.EndDrawing();
     }
 
@@ -332,8 +345,29 @@ public class SpriteForge {
         this._showFps = showFps;
     }
 
-    public static Camera3D GetCam3D() {
-        return _camera3D;
+    private void DrawWorldGrid() {
+        int gridSlicesX = _worldWidth / Configuration.WorldUnit;
+        int gridSlicesZ = _worldDepth / Configuration.WorldUnit;
+        
+        Color gridColor = Color.LightGray;
+        
+        // Draw vertical lines
+        for (int i = 0; i <= gridSlicesX; i++) {
+            float x = i * Configuration.WorldUnit;
+            Raylib.DrawLine3D(
+                new Vector3(x, 0, 0),
+                new Vector3(x, 0, _worldDepth),
+                gridColor);
+        }
+        
+        // Draw horizontal lines
+        for (int j = 0; j <= gridSlicesZ; j++) {
+            float z = j * Configuration.WorldUnit;
+            Raylib.DrawLine3D(
+                new Vector3(0, 0, z),
+                new Vector3(_worldWidth, 0, z),
+                gridColor);
+        }
     }
     
     private void ShowEntityError() {

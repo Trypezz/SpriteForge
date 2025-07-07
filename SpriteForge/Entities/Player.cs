@@ -43,10 +43,10 @@ public class Player : Entity {
             if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
                 if (Raylib.IsKeyDown(KeyboardKey.Q)) dy += 1f; // Move up Y (Up in 3D)
                 if (Raylib.IsKeyDown(KeyboardKey.E)) dy -= 1f; // Move down Y (Down in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f; // Move Right X
-                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f; // Move Left X
-                if (Raylib.IsKeyDown(KeyboardKey.S)|| Raylib.IsKeyDown(KeyboardKey.Down)) dz -= 1f; // Move Down Z (Backward in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.W)|| Raylib.IsKeyDown(KeyboardKey.Up)) dz += 1f; // Move Up Z (Forward in 3D)
+                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f; // Move Left X
+                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f; // Move Right X
+                if (Raylib.IsKeyDown(KeyboardKey.W)|| Raylib.IsKeyDown(KeyboardKey.Up)) dz -= 1f; // Move Up Z (Forward in 3D)
+                if (Raylib.IsKeyDown(KeyboardKey.S)|| Raylib.IsKeyDown(KeyboardKey.Down)) dz += 1f; // Move Down Z (Backward in 3D)
             }
             else {
                 if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= 1f;
@@ -72,7 +72,7 @@ public class Player : Entity {
             X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
             Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
             if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD)
-                Z = Math.Clamp(Z, 0, Configuration.WorldDepth);
+                Z = Math.Clamp(Z, 0, Configuration.WorldDepth - Width); // Only for 3D
         }
         
         if (_xp >= _maxXp) {

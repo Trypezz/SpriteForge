@@ -58,7 +58,7 @@ public abstract class Entity {
             Vector3 center = new Vector3(
                 _x + _width / 2f,
                 _y + _height / 2f,
-                _z
+                _z + _width / 2f
             );
             Raylib.DrawCube(center, _width, _height, _width, Color.White);
             if (Configuration.EnableDebugMode) {

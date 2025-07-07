@@ -15,7 +15,9 @@ public static class Configuration {
     // Size of the world the game takes place in
     public static int WorldWidth { get; set; } = 2000;
     public static int WorldHeight { get; set; } = 2000;
-    public static int WorldDepth { get; set; } = 1000; // Only used for 3D games
+    public static int WorldDepth { get; set; } = 2000; // Only used for 3D games
+    
+    public static bool VSyncEnabled = true; // Default for enabling VSync
     
     public static int CenterX => WindowWidth / 2; // Center X position based on window width
     public static int CenterY => WindowHeight / 2; // Center Y position based on window height

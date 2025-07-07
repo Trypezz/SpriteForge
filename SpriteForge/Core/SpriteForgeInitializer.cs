@@ -15,6 +15,7 @@ public class SpriteForgeInitializer {
     // This is mostly for experienced users
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
     private GameDimension _dimension = GameDimension.TwoD;
+    private bool _vsync = Configuration.VSyncEnabled;
     
     private int _worldWidth = Configuration.WorldWidth;
     private int _worldHeight = Configuration.WorldHeight;
@@ -89,6 +90,16 @@ public class SpriteForgeInitializer {
     }
     
     /// <summary>
+    /// Sets whether VSync is enabled or disabled. VSync synchronizes the frame rate of the game with the monitor's refresh rate to prevent screen tearing.
+    /// </summary>
+    /// <param name="enable"></param>
+    /// <returns></returns>
+    public SpriteForgeInitializer SetVSync(bool enable) {
+        _vsync = enable;
+        return this;
+    }
+    
+    /// <summary>
     /// Sets the size of the world in which the game takes place.
     /// </summary>
     /// <param name="width">World width</param>
@@ -111,7 +122,13 @@ public class SpriteForgeInitializer {
     }
     
     /// <summary>
-    /// Sets the target FPS (frames per second).
+    /// Sets the target FPS (frames per second) Default is 60 FPS. If set to 0, the game will run with unlimited FPS.
+    /// <para>Be aware that setting a very high FPS (over 220 in most cases) could lead to input problems or performance issues and is not recommended.</para>
+    /// <para>If VSync is enabled, the target FPS will be capped to the monitor's refresh rate.</para>
+    /// <example>You can enable VSync with:
+    /// <code>SetVSync(true)</code>
+    /// </example>
+    /// <para>VSync is enabled by default to prevent input issues</para>
     /// </summary>
     /// <param name="targetFps">The desired target FPS</param>
     /// <returns>The current instance of SpriteForgeInitializer</returns>
@@ -167,6 +184,7 @@ public class SpriteForgeInitializer {
             _worldHeight,
             _worldDepth,
             _nearPlane,
-            _farPlane);
+            _farPlane,
+            _vsync);
     }
 }
