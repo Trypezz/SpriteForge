@@ -53,13 +53,17 @@ public class EntityCreator {
     /// <param name="hp">This determines the Health-Points the Entity starts with.</param>
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetHp(int hp) { _hp = hp; return this; }
-    
+
     /// <summary>
     /// Sets the maximum health points (Max HP) of the entity.
     /// </summary>
     /// <param name="maxHp">This determines the maximum Health-Points an Entity starts with.</param>
     /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetMaxHp(int maxHp) { _maxHp = maxHp; return this; }
+    public EntityCreator SetMaxHp(int maxHp) {
+        _maxHp = maxHp;
+        _hp = Math.Min(_hp, maxHp); // Ensure current HP does not exceed max HP
+        return this;
+    }
     
     /// <summary>
     /// Sets whether the entity is collidable.
@@ -200,6 +204,7 @@ public class EntityCreator {
         
         Console.ForegroundColor = ConsoleColor.Yellow;
         Console.WriteLine($"[SpriteForge] EntityTypeNotFound:\nWARNING: No builder registered for entity type {typeof(T).Name}. Returning DefaultEntity.");
+        Console.WriteLine($"[SpriteForge] ToolTipp:\nSpriteForge doesn't know how to build '{typeof(T).Name}' yet.\nUse: EntityCreator.RegisterEntityType<{typeof(T).Name}>();");
         Console.ResetColor();
 
         return new DefaultEntity(

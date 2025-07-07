@@ -39,7 +39,7 @@ public static class Configuration {
     public static double NearPlane { get; set; } = 0.1; // Near plane for 3D games
     
     /// <summary>
-    /// This is the far plane for 3D games. (How far the camera can see)
+    /// This is the far plane for 3D games. (How far the camera can see) Default is 5000.0.
     /// </summary>
-    public static double FarPlane { get; set; } = 10000.0; // Far plane for 3D games
+    public static double FarPlane { get; set; } = 5000.0; // Far plane for 3D games
 }

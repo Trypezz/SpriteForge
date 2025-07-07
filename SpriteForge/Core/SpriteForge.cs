@@ -78,6 +78,8 @@ public class SpriteForge {
         _farPlane = farPlane;
 
         _vsync = vsync;
+        
+        InitSpriteForge();
     }
 
     /// <summary>
@@ -87,8 +89,6 @@ public class SpriteForge {
     /// </para>
     /// </summary>
     public void Run() {
-        InitSpriteForge();
-
         while (!Raylib.WindowShouldClose()) {
             float deltaTime = Raylib.GetFrameTime();
 
