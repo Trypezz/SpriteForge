@@ -55,9 +55,14 @@ public abstract class Entity {
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
         if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-            Raylib.DrawCube(new Vector3(_x, _y, _z), _width, _height, _width, Color.White);
+            Vector3 center = new Vector3(
+                _x + _width / 2f,
+                _y + _height / 2f,
+                _z
+            );
+            Raylib.DrawCube(center, _width, _height, _width, Color.White);
             if (Configuration.EnableDebugMode) {
-                Raylib.DrawCubeWires(new Vector3(X, Y, Z), _width + 1 , _height + 1, _width + 1, Color.Blue);
+                Raylib.DrawCubeWires(center, _width + 1 , _height + 1, _width + 1, Color.Blue);
             }
         }
         else {
@@ -80,7 +85,11 @@ public abstract class Entity {
         if (!Configuration.EnableDebugMode) return;
 
         if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-            Vector3 aboveEntity = new Vector3(_x, _y + _height / 2 + 5, _z);
+            Vector3 aboveEntity = new Vector3(
+                _x + _width / 2f,
+                _y + _height + 5,
+                _z
+                );
             Vector2 screenPos = Raylib.GetWorldToScreen(aboveEntity, camera);
 
             // Use a fixed font size and offset in pixels for readability
