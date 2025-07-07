@@ -7,14 +7,14 @@ using Core;
 
 public class Application {
     public static void Main() {
-
+        
         EntityCreator.RegisterEntityType<NPC>();
         
-        NPC n = new EntityCreator()
+        Entity n = new EntityCreator()
             .SetName("NPC")
             .Create<NPC>();
         
-        Player p = new EntityCreator()
+        Entity p = new EntityCreator()
             .SetName("Player")
             .SetHp(100)
             .SetMaxHp(100)

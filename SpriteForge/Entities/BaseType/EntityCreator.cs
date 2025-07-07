@@ -35,7 +35,8 @@ public class EntityCreator {
     public EntityCreator() {
         _builders = new Dictionary<Type, Func<Entity>> {
             {typeof(Player), BuildPlayer},
-            {typeof(Enemy), BuildEnemy}
+            {typeof(Enemy), BuildEnemy},
+            {typeof(DefaultEntity), BuildDefaultEntity}
         };
     }
 
@@ -126,6 +127,10 @@ public class EntityCreator {
     private Enemy BuildEnemy() {
         return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
     }
+    
+    private DefaultEntity BuildDefaultEntity() {
+        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
+    }
 
     /// <summary>
     /// Registers a custom entity type for use with the Build&lt;T&gt;() method.
@@ -166,15 +171,15 @@ public class EntityCreator {
     /// </summary>
     /// <typeparam name="T">This determines the type of the Entity that should be created.</typeparam>
     /// <returns>It returns the desired Entity type</returns>
-    /// <exception cref="EntityTypeNotFound">If this exception occurs, SpriteForge will currently return a null type to prevent crashing. I'm working on a solution for that.</exception>
-    public T Create<T>() where T : Entity {
+    /// <exception cref="EntityTypeNotFound">If this exception occurs, SpriteForge will return a default Entity. It is rendered in Red to identify the not registered Entity.</exception>
+    public Entity Create<T>() where T : Entity {
         if (!_hasCustomPos) {
             _x = Configuration.WorldCenterX;
             _y = 0;
         }
 
         if (_builders.TryGetValue(typeof(T), out var builder)) {
-            return (T)builder();
+            return builder();
         }
 
         if (_registeredTypes.Contains(typeof(T))) {
@@ -185,7 +190,7 @@ public class EntityCreator {
             ]);
             
             if (ctor != null) {
-                return (T)ctor.Invoke([
+                return (Entity)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
                     _x, _y, _z, _width, _height
@@ -194,9 +199,20 @@ public class EntityCreator {
         }
         
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"[SpriteForge] EntityTypeNotFound:\nWARNING: No builder registered for entity type {typeof(T).Name}.");
+        Console.WriteLine($"[SpriteForge] EntityTypeNotFound:\nWARNING: No builder registered for entity type {typeof(T).Name}. Returning DefaultEntity.");
         Console.ResetColor();
 
-        return null;
+        return new DefaultEntity(
+            _name,
+            _hp,
+            _maxHp,
+            _isCollidable,
+            _isControllable,
+            _x,
+            _y,
+            _z,
+            _width,
+            _height
+        );
     }
 }
