@@ -8,6 +8,7 @@ using Core;
 public class Application {
     public static void Main() {
         
+        /*
         EntityCreator.RegisterEntityType<NPC>();
         
         Entity n = new EntityCreator()
@@ -21,12 +22,13 @@ public class Application {
             .SetControllable(true)
             .Create<Player>();
         
+        spriteForge.AddEntities(n, p);
+        */
+        
         SpriteForge spriteForge = new SpriteForgeInitializer()
             .RenderIn3D(true)
             .SetRenderDistance(10000)
             .Create();
-        
-        spriteForge.AddEntities(n, p);
         
         spriteForge.Run();
     }

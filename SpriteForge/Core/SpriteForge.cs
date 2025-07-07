@@ -38,6 +38,7 @@ public class SpriteForge {
     private float _cameraPitch = 45f; // Vertical rotation for 3D
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 800f; // Distance from the player in 3D
+    private const float _cameraMovementSpeed = 300f; // Manual camera movement speed in 3D
     
     public static GameDimension Dimension { get; private set; }
     
@@ -162,7 +163,7 @@ public class SpriteForge {
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
     private void Update(float deltaTime) {
-        UpdateCamera();
+        UpdateCamera(deltaTime);
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime);
         }
@@ -171,8 +172,72 @@ public class SpriteForge {
     /// <summary>
     /// Updates the Camera depending on the Player's position
     /// </summary>
-    private void UpdateCamera() {
-        if (_player == null) return;
+    private void UpdateCamera(float deltaTime) {
+        if (_player == null) {
+            if (_dimension == GameDimension.ThreeD) {
+                float wheel = Raylib.GetMouseWheelMove();
+                if (wheel != 0) {
+                    _cameraDistance -= wheel * 50f;
+                    _cameraDistance = Math.Clamp(_cameraDistance, 100f, 5000f);
+                }
+
+                if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
+                    Vector2 delta = Raylib.GetMouseDelta();
+                    _cameraYaw -= delta.X * _mouseSensitivity;
+                    _cameraPitch += delta.Y * _mouseSensitivity;
+                    _cameraPitch = Math.Clamp(_cameraPitch, -89f, 89f);
+                }
+
+                float yawRad = MathF.PI / 180f * _cameraYaw;
+                float pitchRad = MathF.PI / 180f * _cameraPitch;
+
+                Vector3 forward = new Vector3(
+                    -MathF.Sin(yawRad) * MathF.Cos(pitchRad),
+                    -MathF.Sin(pitchRad),
+                    -MathF.Cos(yawRad) * MathF.Cos(pitchRad)
+                );
+                Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
+                Vector3 movement = Vector3.Zero;
+
+                if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) movement += forward;
+                if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) movement -= forward;
+                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) movement -= right;
+                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) movement += right;
+                if (Raylib.IsKeyDown(KeyboardKey.Q)) movement += Vector3.UnitY;
+                if (Raylib.IsKeyDown(KeyboardKey.E)) movement -= Vector3.UnitY;
+
+                if (movement != Vector3.Zero) {
+                    movement = Vector3.Normalize(movement) * _cameraMovementSpeed * deltaTime;
+                    _camera3D.Target += movement;
+                }
+
+                Vector3 offset = new Vector3(
+                    _cameraDistance * MathF.Sin(yawRad) * MathF.Cos(pitchRad),
+                    _cameraDistance * MathF.Sin(pitchRad),
+                    _cameraDistance * MathF.Cos(yawRad) * MathF.Cos(pitchRad)
+                );
+
+                _camera3D.Position = _camera3D.Target + offset;
+            }
+            else {
+                Vector2 movement = Vector2.Zero;
+                if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) movement.Y -= 1f;
+                if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) movement.Y += 1f;
+                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) movement.X -= 1f;
+                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) movement.X += 1f;
+                if (movement.Length() > 1f) movement = Vector2.Normalize(movement);
+
+                _camera2D.Target += movement * _cameraMovementSpeed * deltaTime;
+
+                float wheel = Raylib.GetMouseWheelMove();
+                if (wheel != 0) {
+                    float zoom = _camera2D.Zoom + wheel * 0.1f;
+                    _camera2D.Zoom = Math.Clamp(zoom, 0.1f, 10f);
+                }
+            }
+
+            return;
+        }
 
         if (_dimension == GameDimension.ThreeD) {
             // Cam zoom
@@ -229,7 +294,7 @@ public class SpriteForge {
                 entity.Render();
             }
 
-            DrawWorldGrid();
+            DrawWorldGrid3D();
             
             Raylib.EndMode3D();
         }
@@ -244,6 +309,7 @@ public class SpriteForge {
                 entity.Render();
             }
 
+            DrawWorldGrid2D();
             Raylib.EndMode2D();
         }
 
@@ -345,7 +411,7 @@ public class SpriteForge {
         this._showFps = showFps;
     }
 
-    private void DrawWorldGrid() {
+    private void DrawWorldGrid3D() {
         int gridSlicesX = _worldWidth / Configuration.WorldUnit;
         int gridSlicesZ = _worldDepth / Configuration.WorldUnit;
         
@@ -367,6 +433,26 @@ public class SpriteForge {
                 new Vector3(0, 0, z),
                 new Vector3(_worldWidth, 0, z),
                 gridColor);
+        }
+    }
+
+    private void DrawWorldGrid2D() {
+        int gridSlicesX = _worldWidth / Configuration.WorldUnit;
+        int gridSlicesY = _worldHeight / Configuration.WorldUnit;
+        
+        Color gridColor = Color.LightGray;
+        
+        // Draw vertical lines
+        for (int i = 0; i <= gridSlicesX; i++) {
+            int x = i * Configuration.WorldUnit;
+            Raylib.DrawLine(x, 0, x, _worldHeight, gridColor);
+        }
+        
+        // Draw horizontal lines
+        
+        for (int j = 0; j <= gridSlicesY; j++) {
+            int y = j * Configuration.WorldUnit;
+            Raylib.DrawLine(0, y, _worldWidth, y, gridColor);
         }
     }
     
