@@ -1,16 +1,17 @@
 ﻿using System.Numerics;
 using Raylib_cs;
 using SpriteForge.Config;
+using SpriteForge.Core;
 using SpriteForge.Entities.BaseType;
 
 namespace SpriteForge.Entities;
 
 public class Player : Entity {
-    private int xp;
-    private int maxXp;
-    private int level;
-    private int gold;
-    private float movementSpeed = 200f; // Default movement speed
+    private int _xp;
+    private int _maxXp;
+    private int _level;
+    private int _gold;
+    private float _movementSpeed = 200f; // Default movement speed
     
     public Player(
         string name,
@@ -27,10 +28,10 @@ public class Player : Entity {
     }
     
     private void InitPlayer() {
-        xp = 0;
-        maxXp = 100; // Default max XP for level up
-        level = 1;
-        gold = 0;
+        _xp = 0;
+        _maxXp = 100; // Default max XP for level up
+        _level = 1;
+        _gold = 0;
     }
     
     public override void Update(float deltaTime) {
@@ -62,9 +63,9 @@ public class Player : Entity {
             }
             
             // Update position based on movement speed and delta time
-            X += (int)(dx * movementSpeed * deltaTime);
-            Y += (int)(dy * movementSpeed * deltaTime);
-            Z += (int)(dz * movementSpeed * deltaTime); // Only for 3D
+            X += (int)(dx * _movementSpeed * deltaTime);
+            Y += (int)(dy * _movementSpeed * deltaTime);
+            Z += (int)(dz * _movementSpeed * deltaTime); // Only for 3D
             
             // Clamp player position to the world boundaries
             X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
@@ -73,7 +74,7 @@ public class Player : Entity {
                 Z = Math.Clamp(Z, 0, Configuration.WorldDepth);
         }
         
-        if (xp >= maxXp) {
+        if (_xp >= _maxXp) {
             LevelUp();
         }
         
@@ -93,7 +94,15 @@ public class Player : Entity {
             Raylib.DrawText($"Level: {Level} XP: {Xp}/{MaxXp} Gold: {Gold}", X, Y - 20, 10, Color.White);
         }
     }
-    
+
+    public override void RenderDebugInfos(Camera3D camera) {
+        base.RenderDebugInfos(camera);
+        if (Core.SpriteForge.Dimension == GameDimension.ThreeD) {
+            Vector2 screenPos = Raylib.GetWorldToScreen(new Vector3(X, Y, Z), camera);
+            Raylib.DrawText($"Level: {Level} XP: {Xp}/{MaxXp} Gold: {Gold}", (int)screenPos.X, (int)screenPos.Y - Height - 40, 10, Color.White);
+        }
+    }
+
     public override void OnCollision(Entity other) {
         // Player-specific collision logic
         base.OnCollision(other);
@@ -102,46 +111,46 @@ public class Player : Entity {
     
     public void GainXp(int amount) {
         if (amount < 0) return; // Prevent negative XP gain
-        xp += amount;
-        if (xp > maxXp) xp = maxXp; // Cap XP at maxXp
+        _xp += amount;
+        if (_xp > _maxXp) _xp = _maxXp; // Cap XP at maxXp
     }
     
     private void LevelUp() {
-        level++;
-        xp -= maxXp; // Reset XP after leveling up
-        maxXp += 50; // Increase max XP for next level (example logic)
-        Console.WriteLine($"{Name} leveled up to level {level}!");
+        _level++;
+        _xp -= _maxXp; // Reset XP after leveling up
+        _maxXp += 50; // Increase max XP for next level (example logic)
+        Console.WriteLine($"{Name} leveled up to level {_level}!");
     }
     
     public void AddGold(int amount) {
         if (amount < 0) return; // Prevent negative gold gain
-        gold += amount;
+        _gold += amount;
     }
     
     public void SpendGold(int amount) {
-        if (amount < 0 || amount > gold) return; // Prevent negative spending or overspending
-        gold -= amount;
+        if (amount < 0 || amount > _gold) return; // Prevent negative spending or overspending
+        _gold -= amount;
     }
     
     // Getters and Setters for Player-specific properties
     
     public int Xp {
-        get => xp;
-        set => xp = value < 0 ? 0 : value; // Prevent negative XP
+        get => _xp;
+        set => _xp = value < 0 ? 0 : value; // Prevent negative XP
     }
     
     public int MaxXp {
-        get => maxXp;
-        set => maxXp = value < 0 ? 0 : value; // Prevent negative max XP
+        get => _maxXp;
+        set => _maxXp = value < 0 ? 0 : value; // Prevent negative max XP
     }
     
     public int Level {
-        get => level;
-        set => level = value < 1 ? 1 : value; // Prevent level below 1
+        get => _level;
+        set => _level = value < 1 ? 1 : value; // Prevent level below 1
     }
     
     public int Gold {
-        get => gold;
-        set => gold = value < 0 ? 0 : value; // Prevent negative gold
+        get => _gold;
+        set => _gold = value < 0 ? 0 : value; // Prevent negative gold
     }
 }

@@ -1,4 +1,5 @@
-﻿using SpriteForge.Entities;
+﻿using SpriteForge.Config;
+using SpriteForge.Entities;
 using SpriteForge.Entities.BaseType;
 
 namespace SpriteForge;
@@ -11,7 +12,7 @@ public class Application {
         
         NPC n = new EntityCreator()
             .SetName("NPC")
-            .SetPosition(250, 250)
+            .SetPosition(250, 0)
             .Create<NPC>();
         
         Player p = new EntityCreator()
@@ -19,6 +20,7 @@ public class Application {
             .SetHp(100)
             .SetMaxHp(100)
             .SetControllable(true)
+            .SetPosition(Configuration.WorldCenterX - 50, 0)
             .Create<Player>();
         
         SpriteForge spriteForge = new SpriteForgeInitializer()

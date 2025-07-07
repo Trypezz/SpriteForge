@@ -28,6 +28,13 @@ public class SpriteForge {
     private int _worldHeight;
     private int _worldDepth;
     private Player? _player;
+    
+    // Camera control fields for 3D
+    private float _cameraYaw = 45f; // Horizontal rotation for 3D
+    private float _cameraPitch = 45f; // Vertical rotation for 3D
+    private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
+    private float _cameraDistance = 800f; // Distance from the player in 3D
+    
     public static GameDimension Dimension { get; private set; }
     
     // Game related stuff
@@ -105,7 +112,13 @@ public class SpriteForge {
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
         if (_dimension == GameDimension.ThreeD) {
-            _camera3D = new Camera3D(new Vector3(0, 0, 450), new Vector3(0, 0, 0), Vector3.UnitY, 45.0f, CameraProjection.Perspective);
+            _camera3D = new Camera3D(
+                new Vector3(0, 0, _cameraDistance),
+                new Vector3(0, 0, 0), 
+                Vector3.UnitY, 
+                65.0f, 
+                CameraProjection.Perspective);
+            
         }
         else {
             _camera2D = new Camera2D {
@@ -142,8 +155,25 @@ public class SpriteForge {
         if (_player == null) return;
 
         if (_dimension == GameDimension.ThreeD) {
-            _camera3D.Target = new Vector3(_player.X, _player.Y, _player.Z);
-            _camera3D.Position = new Vector3(_player.X, _player.Y, _player.Z + 450);
+            if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
+                Vector2 delta = Raylib.GetMouseDelta();
+                _cameraYaw -= delta.X * _mouseSensitivity;
+                _cameraPitch += delta.Y * _mouseSensitivity;
+                _cameraPitch = Math.Clamp(_cameraPitch, -89f, 89f); // Prevent camera from flipping
+            }
+            
+            Vector3 target = new Vector3(_player.X, _player.Y, _player.Z);
+            float yawRad = MathF.PI / 180f * _cameraYaw;
+            float pitchRad = MathF.PI / 180f * _cameraPitch;
+            
+            Vector3 offset = new Vector3(
+                _cameraDistance * MathF.Sin(yawRad) * MathF.Cos(pitchRad), // X
+                _cameraDistance * MathF.Sin(pitchRad),                     // Y
+                _cameraDistance * MathF.Cos(yawRad) * MathF.Cos(pitchRad)  // Z
+            );
+
+            _camera3D.Target = target;
+            _camera3D.Position = target + offset;
         }
         else {
             _camera2D.Target = new Vector2(_player.X + _player.Width / 2f, _player.Y + _player.Height / 2f);
@@ -160,27 +190,34 @@ public class SpriteForge {
         // 3D Rendering
         if (_dimension == GameDimension.ThreeD) {
             Raylib.BeginMode3D(_camera3D);
+            // Rendering Components
+            foreach (Entity entity in _entities) {
+                if (entity == null) {
+                    ShowEntityError();
+                    continue;
+                }
+                entity.Render();
+            }
+            Raylib.DrawGrid(150, 32f); // Draw a grid for better visibility in 3D
+            Raylib.EndMode3D();
         }
         else {
             Raylib.BeginMode2D(_camera2D);
-        }
-        
-        // Rendering Components
-        foreach (Entity entity in _entities) {
-            if (entity == null) {
-                ShowEntityError();
-                continue;
+            foreach (Entity entity in _entities) {
+                if (entity == null) {
+                    ShowEntityError();
+                    continue;
+                }
+                entity.Render();
             }
-            entity.Render();
+            Raylib.EndMode2D();
         }
         
-        // 3D Rendering
+        // Draw Overlays
         if (_dimension == GameDimension.ThreeD) {
-            Raylib.EndMode3D();
-            Raylib.DrawGrid(10, 1.0f); // Draw a grid for better visibility in 3D
-        }
-        else {
-            Raylib.EndMode2D();
+            foreach (Entity entity in _entities) {
+                entity?.RenderDebugInfos(_camera3D);
+            }
         }
         
         if (_showFps) {

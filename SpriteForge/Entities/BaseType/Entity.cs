@@ -61,8 +61,21 @@ public abstract class Entity {
             Raylib.DrawRectangle(_x, _y , _width, _height, Color.White);
         }
         
-        if (Configuration.EnableDebugMode) {
-            Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 75, 10, Color.White);
+        if (Configuration.EnableDebugMode && Core.SpriteForge.Dimension == Core.GameDimension.TwoD) {
+            Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 40, 10, Color.White);
+        }
+    }
+    
+    /// <summary>
+    /// Renders 2D overlay elements after the 3D scene was drawn.
+    /// </summary>
+    /// <param name="camera">Current 3D camera</param>
+    public virtual void RenderDebugInfos(Camera3D camera) {
+        if (!Configuration.EnableDebugMode) return;
+
+        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+            Vector2 screenPos = Raylib.GetWorldToScreen(new Vector3(_x, _y, _z), camera);
+            Raylib.DrawText($"PosX: {X} / PosY: {Y} / PosZ: {Z}", (int)screenPos.X - _width, (int)screenPos.Y - _height - 20, 10, Color.White);
         }
     }
     
