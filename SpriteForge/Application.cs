@@ -20,11 +20,12 @@ public class Application {
             .SetHp(100)
             .SetMaxHp(100)
             .SetControllable(true)
-            .SetPosition(Configuration.WorldCenterX - 50, 0)
+            .SetPosition(2 * Configuration.WorldUnit, Configuration.WorldUnit / 2, 3 * Configuration.WorldUnit)
             .Create<Player>();
         
         SpriteForge spriteForge = new SpriteForgeInitializer()
             .RenderIn3D(true)
+            .SetRenderDistance(10000)
             .Create();
         
         spriteForge.AddEntities(n, p);

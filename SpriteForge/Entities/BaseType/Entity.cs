@@ -56,9 +56,15 @@ public abstract class Entity {
         // Default render logic, can be overridden by derived classes
         if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
             Raylib.DrawCube(new Vector3(_x, _y, _z), _width, _height, _width, Color.White);
+            if (Configuration.EnableDebugMode) {
+                Raylib.DrawCubeWires(new Vector3(X, Y, Z), _width + 1 , _height + 1, _width + 1, Color.Blue);
+            }
         }
         else {
             Raylib.DrawRectangle(_x, _y , _width, _height, Color.White);
+            if (Configuration.EnableDebugMode) {
+                Raylib.DrawRectangleLines(X, Y, Width +1 , Height + 1, Color.Red);
+            }
         }
         
         if (Configuration.EnableDebugMode && Core.SpriteForge.Dimension == Core.GameDimension.TwoD) {
@@ -74,8 +80,19 @@ public abstract class Entity {
         if (!Configuration.EnableDebugMode) return;
 
         if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-            Vector2 screenPos = Raylib.GetWorldToScreen(new Vector3(_x, _y, _z), camera);
-            Raylib.DrawText($"PosX: {X} / PosY: {Y} / PosZ: {Z}", (int)screenPos.X - _width, (int)screenPos.Y - _height - 20, 10, Color.White);
+            Vector3 aboveEntity = new Vector3(_x, _y + _height / 2 + 5, _z);
+            Vector2 screenPos = Raylib.GetWorldToScreen(aboveEntity, camera);
+
+            // Use a fixed font size and offset in pixels for readability
+            int fontSize = 24;
+
+            Raylib.DrawText(
+                $"PosX: {X} / PosY: {Y} / PosZ: {Z}",
+                (int)screenPos.X - Configuration.WorldUnit,
+                (int)screenPos.Y - Configuration.WorldUnit,
+                fontSize,
+                Color.White
+            );
         }
     }
     

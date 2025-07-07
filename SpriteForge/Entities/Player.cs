@@ -42,8 +42,8 @@ public class Player : Entity {
             if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
                 if (Raylib.IsKeyDown(KeyboardKey.Q)) dy += 1f; // Move up Y (Up in 3D)
                 if (Raylib.IsKeyDown(KeyboardKey.E)) dy -= 1f; // Move down Y (Down in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f; // Move left X
-                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f; // Move right X
+                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f; // Move Right X
+                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f; // Move Left X
                 if (Raylib.IsKeyDown(KeyboardKey.S)|| Raylib.IsKeyDown(KeyboardKey.Down)) dz -= 1f; // Move Down Z (Backward in 3D)
                 if (Raylib.IsKeyDown(KeyboardKey.W)|| Raylib.IsKeyDown(KeyboardKey.Up)) dz += 1f; // Move Up Z (Forward in 3D)
             }
@@ -85,22 +85,10 @@ public class Player : Entity {
     public override void Render() {
         // Player-specific render logic
         base.Render();
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-            Raylib.DrawCubeWires(new Vector3(X, Y, Z), Width + 1 , Height + 1, Width + 1, Color.Blue);
-        }
-        else {
-            Raylib.DrawRectangle(X, Y, Width, Height, Color.White);
-            Raylib.DrawRectangleLines(X, Y, Width +1 , Height + 1, Color.Red);
-            Raylib.DrawText($"Level: {Level} XP: {Xp}/{MaxXp} Gold: {Gold}", X, Y - 20, 10, Color.White);
-        }
     }
 
     public override void RenderDebugInfos(Camera3D camera) {
         base.RenderDebugInfos(camera);
-        if (Core.SpriteForge.Dimension == GameDimension.ThreeD) {
-            Vector2 screenPos = Raylib.GetWorldToScreen(new Vector3(X, Y, Z), camera);
-            Raylib.DrawText($"Level: {Level} XP: {Xp}/{MaxXp} Gold: {Gold}", (int)screenPos.X, (int)screenPos.Y - Height - 40, 10, Color.White);
-        }
     }
 
     public override void OnCollision(Entity other) {

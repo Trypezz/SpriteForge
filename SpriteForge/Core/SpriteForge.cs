@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Raylib_cs;
+using SpriteForge.Config;
 using SpriteForge.Entities;
 using SpriteForge.Entities.BaseType;
 using SpriteForge.Utils;
@@ -27,10 +28,12 @@ public class SpriteForge {
     private int _worldWidth;
     private int _worldHeight;
     private int _worldDepth;
+    private double _nearPlane;
+    private double _farPlane;
     private Player? _player;
     
     // Camera control fields for 3D
-    private float _cameraYaw = 45f; // Horizontal rotation for 3D
+    private float _cameraYaw = 180f; // Horizontal rotation for 3D
     private float _cameraPitch = 45f; // Vertical rotation for 3D
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 800f; // Distance from the player in 3D
@@ -53,8 +56,10 @@ public class SpriteForge {
     /// <param name="worldWidth">Width of the World</param>
     /// <param name="worldHeight">Height of the World</param>
     /// <param name="worldDepth">Depth of the World</param>
+    /// <param name="nearPlane">Near Plane for 3D</param>
+    /// <param name="farPlane">Far Plane for 3D</param>
     public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
-        int worldWidth, int worldHeight, int worldDepth) {
+        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane) {
         _width = width;
         _height = height;
         _title = title;
@@ -67,6 +72,8 @@ public class SpriteForge {
         _worldWidth = worldWidth;
         _worldHeight = worldHeight;
         _worldDepth = worldDepth;
+        _nearPlane = nearPlane;
+        _farPlane = farPlane;
     }
 
     /// <summary>
@@ -118,6 +125,7 @@ public class SpriteForge {
                 Vector3.UnitY, 
                 65.0f, 
                 CameraProjection.Perspective);
+            Rlgl.SetClipPlanes(_nearPlane, _farPlane);
             
         }
         else {
@@ -155,6 +163,15 @@ public class SpriteForge {
         if (_player == null) return;
 
         if (_dimension == GameDimension.ThreeD) {
+            // Cam zoom
+            float wheel = Raylib.GetMouseWheelMove();
+            if (wheel != 0) {
+                _cameraDistance -= wheel * 50f; // Adjust zoom speed as needed
+                _cameraDistance = Math.Clamp(_cameraDistance, 100f, 5000f); // Limit zoom distance
+            }
+            
+            
+            // Cam Control
             if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
                 Vector2 delta = Raylib.GetMouseDelta();
                 _cameraYaw -= delta.X * _mouseSensitivity;
@@ -198,7 +215,7 @@ public class SpriteForge {
                 }
                 entity.Render();
             }
-            Raylib.DrawGrid(150, 32f); // Draw a grid for better visibility in 3D
+            Raylib.DrawGrid(150, Configuration.WorldUnit); // Draw a grid for better visibility in 3D
             Raylib.EndMode3D();
         }
         else {

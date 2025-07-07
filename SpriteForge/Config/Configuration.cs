@@ -22,4 +22,21 @@ public static class Configuration {
     
     public static int WorldCenterX => WorldWidth / 2; // Center X position based on world width
     public static int WorldCenterY => WorldHeight / 2; // Center Y position based on world height
+    
+    // 3D Stuff
+    /// <summary>
+    /// This is the world unit size for 3D games.
+    /// </summary>
+    public static int WorldUnit { get; set; } = 64; // Default world unit size for 3D games
+    
+    // Camera settings
+    /// <summary>
+    /// This is the near plane for 3D games. (How close the camera can be to objects)
+    /// </summary>
+    public static double NearPlane { get; set; } = 0.1; // Near plane for 3D games
+    
+    /// <summary>
+    /// This is the far plane for 3D games. (How far the camera can see)
+    /// </summary>
+    public static double FarPlane { get; set; } = 10000.0; // Far plane for 3D games
 }

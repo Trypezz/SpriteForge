@@ -20,6 +20,10 @@ public class SpriteForgeInitializer {
     private int _worldHeight = Configuration.WorldHeight;
     private int _worldDepth = Configuration.WorldDepth;
     
+    // Render distance settings for 3D games
+    private double _nearPlane = Configuration.NearPlane;
+    private double _farPlane = Configuration.FarPlane;
+    
     /// <summary>
     /// Sets the width of the window.
     /// </summary>
@@ -59,6 +63,28 @@ public class SpriteForgeInitializer {
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetTitle(string title) {
         _title = title;
+        return this;
+    }
+    
+    /// <summary>
+    /// Sets the camera near and far clip planes. This is only used for 3D games and determines the rendering distance. Here is the nearClipPlane included if you want to set it manually.
+    /// </summary>
+    /// <param name="near">Near clip plane distance (How close the camera can be to objects)</param>
+    /// <param name="far">Far clip plane distance (How far the camera can see)</param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetRenderRange(double near, double far) {
+        _nearPlane = near;
+        _farPlane = far;
+        return this;
+    }
+    
+    /// <summary>
+    /// This is only used for 3D games and determines the rendering distance.
+    /// </summary>
+    /// <param name="distance">Far clip plane distance (How far the camera can see)</param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetRenderDistance(double distance) {
+        _farPlane = distance;
         return this;
     }
     
@@ -139,6 +165,8 @@ public class SpriteForgeInitializer {
             _dimension,
             _worldWidth,
             _worldHeight,
-            _worldDepth);
+            _worldDepth,
+            _nearPlane,
+            _farPlane);
     }
 }

@@ -19,12 +19,5 @@ public class NPC : Entity {
     public override void Render() {
         // NPC-specific render logic can be added here
         base.Render();
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-            Raylib.DrawCubeWires(new Vector3(X, Y, Z), Width + 1, Height + 1, Width + 1 , Color.Green);
-        }
-        else {
-            Raylib.DrawRectangle(X, Y, Width, Height, Color.Pink);
-            Raylib.DrawRectangleLines(X, Y, Width + 1, Height + 1, Color.Red);
-        }
     }
 }

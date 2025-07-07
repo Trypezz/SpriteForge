@@ -15,8 +15,8 @@ public class EntityCreator {
     private int _maxHp = 1;
     private bool _isCollidable = true;
     private bool _isControllable = false;
-    private int _width = 100, _height = 100;
-    private int _x = 0, _y = 0;
+    private int _width = 1 * Configuration.WorldUnit, _height = 1 * Configuration.WorldUnit;
+    private int _x = Configuration.WorldCenterX, _y = Configuration.WorldUnit / 2, _z = 0; // Z is only used for 3D entities, not for 2D
 
     private bool _hasCustomPos = false;
 
@@ -74,25 +74,59 @@ public class EntityCreator {
     public EntityCreator SetControllable(bool controllable) { _isControllable = controllable; return this; }
 
     /// <summary>
-    /// Sets the position of the entity.
+    /// Sets the position of the entity in a 2D space.
     /// </summary>
     /// <param name="x">This determines the X Position of the Entity.</param>
     /// <param name="y">This determines the Y Position of the Entity.</param>
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetPosition(int x, int y) {
         _x = x;
-        _y = y;
+        if (y == 0) {
+            _y = Configuration.WorldUnit / 2; // Default Y so not inside the ground
+        }
+        else {
+            _y = y;
+        }
         _hasCustomPos = true;
         return this;
     }
     
     /// <summary>
+    /// Sets the position of the entity in a 3D space.
+    /// </summary>
+    /// <param name="x">This determines the X Position of the Entity.</param>
+    /// <param name="y">This determines the Y Position of the Entity.</param>
+    /// <param name="z">This determines the Y Position of the Entity.</param>
+    /// <returns>The current instance of EntityCreator</returns>
+    public EntityCreator SetPosition(int x, int y, int z) {
+        _x = x;
+        if (y == 0) {
+            _y = Configuration.WorldUnit / 2; // Default Y so not inside the ground
+        }
+        else {
+            _y = y;
+        }
+        _z = z; // Z is only used for 3D entities
+        _hasCustomPos = true;
+        return this;
+    }
+
+    /// <summary>
     /// Sets the size of the entity.
     /// </summary>
     /// <param name="width">This determines the width of the Entity.</param>
     /// <param name="height">This determines the height of the Entity.</param>
+    /// <example>
+    /// <code>
+    /// .SetSize(5, 1); // Sets the size of the entity to 5 units wide and 1 unit tall.
+    /// </code>
+    /// </example>
     /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetSize(int width, int height) { _width = width; _height = height; return this; }
+    public EntityCreator SetSize(int width, int height) {
+        _width = width * Configuration.WorldUnit;
+        _height = height * Configuration.WorldUnit;
+        return this;
+    }
     
     private Player BuildPlayer() {
         return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
