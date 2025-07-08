@@ -1,4 +1,6 @@
-﻿namespace SpriteForge.Config;
+﻿using SpriteForge.Core;
+
+namespace SpriteForge.Config;
 
 /// <summary>
 /// The Configuration class serves as a centralized configuration manager for the SpriteForge Engine.
@@ -31,6 +33,11 @@ public static class Configuration {
     /// Default is 64, which means 1 world unit equals 64 pixels.
     /// </summary>
     public static int WorldUnit { get; set; } = 64; // Default world unit size for 3D games
+    
+    /// <summary>
+    /// This is the default game dimension for the SpriteForge Engine (2D).
+    /// </summary>
+    public static GameDimension Dimension { get; set; } = GameDimension.TwoD; // Default game dimension is 2D
     
     // Camera settings
     /// <summary>

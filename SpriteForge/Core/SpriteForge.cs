@@ -60,6 +60,7 @@ public class SpriteForge {
     /// <param name="worldDepth">Depth of the World</param>
     /// <param name="nearPlane">Near Plane for 3D</param>
     /// <param name="farPlane">Far Plane for 3D</param>
+    /// <param name="vsync">VSync for the Window</param>
     public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
         int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync) {
         _width = width;
@@ -89,6 +90,12 @@ public class SpriteForge {
     /// </para>
     /// </summary>
     public void Run() {
+        if (_entities.Count > 0) {
+            Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count + "\n");
+        }
+        else {
+            Console.WriteLine("\n[SpriteForge] Entities: 0\n");
+        }
         while (!Raylib.WindowShouldClose()) {
             float deltaTime = Raylib.GetFrameTime();
 
@@ -148,13 +155,6 @@ public class SpriteForge {
                 Rotation = 0,
                 Zoom = 1f
             };
-        }
-
-        if (_entities.Count > 0 && !_entities.Any(entity => entity == null)) {
-            Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count + "\n");
-        }
-        else {
-            Console.WriteLine("\n[SpriteForge] Entities: 0\n");
         }
     }
 
