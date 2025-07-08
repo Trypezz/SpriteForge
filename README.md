@@ -9,7 +9,7 @@ Based on the powerful [Raylib](https://www.raylib.com/) library, SpriteForge sim
 ### Why SpriteForge?
 Because everyone who learns programming wants to make a video game at some point - including me!
 SpriteForge was born out of frustration with the standard libraries: constant NullPointerExceptions, always forgetting to set something, unnecessary effort... that took the fun out of it for me.
-That's why I develop SpriteForge, to take these hurdles away from beginners and let them get straight into the magic of game development.
+That's why I created SpriteForge, to take these hurdles away from beginners and let them get straight into the magic of game development.
 
 ## Take it easy
 SpriteForge is designed to be easy to use, even for beginners.
@@ -78,7 +78,7 @@ sf.Run();
 ```
 
 Now SpriteForge will initialize a 3D environment for you. You can Move the Cam just like in the 2D environment. Now you can look around by holding the `Right Mouse Button` and moving the mouse.
-If you scroll the `Mouse Wheel` you can Zoom in and out just like in the 2D environment.
+If you scroll the `Mouse Wheel` you can zoom in and out just like in the 2D environment.
 
 ## Render Distance
 If you think you might need to see further you can easily adjust the `Render Distance`. Be aware that this could lead to performance issues.
