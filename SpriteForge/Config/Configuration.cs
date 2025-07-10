@@ -1,4 +1,7 @@
-﻿using SpriteForge.Core;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using Raylib_cs;
+using SpriteForge.Core;
 
 namespace SpriteForge.Config;
 
@@ -20,6 +23,8 @@ public static class Configuration {
     public static int WorldDepth { get; set; } = 2000; // Only used for 3D games
     
     public static bool VSyncEnabled = true; // Default for enabling VSync
+    
+    public static bool IsFullscreen { get; set; } = false; // Default for fullscreen mode
     
     public static int CenterX => WindowWidth / 2; // Center X position based on window width
     public static int CenterY => WindowHeight / 2; // Center Y position based on window height

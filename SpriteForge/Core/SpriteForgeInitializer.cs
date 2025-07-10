@@ -24,6 +24,7 @@ public class SpriteForgeInitializer {
     // Render distance settings for 3D games
     private double _nearPlane = Configuration.NearPlane;
     private double _farPlane = Configuration.FarPlane;
+    private bool _fullscreen = Configuration.IsFullscreen;
     
     /// <summary>
     /// Sets the width of the window.
@@ -42,6 +43,16 @@ public class SpriteForgeInitializer {
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetHeight(int height) {
         _height = height;
+        return this;
+    }
+    
+    /// <summary>
+    /// This sets whether the game should run in fullscreen mode or not.
+    /// </summary>
+    /// <param name="enable"></param>
+    /// <returns></returns>
+    public SpriteForgeInitializer SetFullscreen(bool enable) {
+        _fullscreen = enable;
         return this;
     }
     
@@ -185,6 +196,8 @@ public class SpriteForgeInitializer {
             _worldDepth,
             _nearPlane,
             _farPlane,
-            _vsync);
+            _vsync,
+            _fullscreen
+            );
     }
 }

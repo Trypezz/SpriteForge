@@ -18,6 +18,7 @@ public class SpriteForge {
     private readonly string _title;
     private int _targetFps;
     private bool _showFps;
+    private bool _fullscreen = false;
     // This is mostly for experienced users
     private bool _enableLowLevelLogs;
 
@@ -62,7 +63,7 @@ public class SpriteForge {
     /// <param name="farPlane">Far Plane for 3D</param>
     /// <param name="vsync">VSync for the Window</param>
     public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
-        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync) {
+        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen) {
         _width = width;
         _height = height;
         _title = title;
@@ -79,6 +80,7 @@ public class SpriteForge {
         _farPlane = farPlane;
 
         _vsync = vsync;
+        _fullscreen = fullscreen;
         
         InitSpriteForge();
     }
@@ -101,6 +103,9 @@ public class SpriteForge {
             Console.WriteLine("\n[SpriteForge] Entities: 0\n");
         }
         while (!Raylib.WindowShouldClose()) {
+            if (Raylib.IsKeyPressed(KeyboardKey.Escape)) {
+                Raylib.WindowShouldClose();
+            }
             float deltaTime = Raylib.GetFrameTime();
 
             Update(deltaTime);
@@ -135,8 +140,23 @@ public class SpriteForge {
             Console.WriteLine("[SpriteForge] VSync: Disabled");
         }
         
+        
         Raylib.InitWindow(_width, _height, _title);
+        
+        if (_fullscreen) {
+            _width = Raylib.GetMonitorWidth(0);
+            _height = Raylib.GetMonitorHeight(0);
+            Raylib.SetWindowSize(_width, _height);
+            Raylib.ToggleFullscreen();
+            Console.WriteLine("[SpriteForge] Fullscreen: Enabled");
+        }
+        else {
+            Console.WriteLine("[SpriteForge] Fullscreen: Disabled");
+        }
+        
         Console.WriteLine("[SpriteForge] Window Initialized");
+        Console.WriteLine("[SpriteForge] Window Dimensions: " + _width + "x" + _height);
+        Console.WriteLine("[SpriteForge] Window Title: " + _title);
         Raylib.InitAudioDevice();
         Console.WriteLine("[SpriteForge] Audio Initialized");
         Raylib.SetTargetFPS(_targetFps);
@@ -144,7 +164,7 @@ public class SpriteForge {
 
         if (_dimension == GameDimension.ThreeD) {
             _camera3D = new Camera3D(
-                new Vector3(0, Configuration.WorldUnit, _cameraDistance),
+                new Vector3(Configuration.WorldCenterX, Configuration.WorldUnit, _cameraDistance),
                 new Vector3(0, 0, 0), 
                 Vector3.UnitY, 
                 65.0f, 

@@ -9,6 +9,7 @@ public class Application {
     public static void Main() {
         SpriteForge spriteForge = new SpriteForgeInitializer()
             .RenderIn3D(true)
+            .SetFullscreen(false)
             .Create();
         /*
         EntityCreator.RegisterEntityType<NPC>();
