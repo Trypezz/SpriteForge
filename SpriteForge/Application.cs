@@ -1,4 +1,5 @@
-﻿using SpriteForge.Entities;
+﻿using SpriteForge.Config;
+using SpriteForge.Entities;
 using SpriteForge.Entities.BaseType;
 
 namespace SpriteForge;
@@ -9,7 +10,7 @@ public class Application {
         SpriteForge spriteForge = new SpriteForgeInitializer()
             .RenderIn3D(true)
             .Create();
-        
+        /*
         EntityCreator.RegisterEntityType<NPC>();
         
         Entity n = new EntityCreator()
@@ -20,12 +21,12 @@ public class Application {
             .SetName("Player")
             .SetHp(100)
             .SetMaxHp(100)
-            .SetPosition(1100, 0, 0)
+            .SetPosition(Configuration.WorldCenterX + 100, 0, 0)
             .SetControllable(true)
             .Create<Player>();
         
         spriteForge.AddEntities(n, p);
-        
+        */
         spriteForge.Run();
     }
 }

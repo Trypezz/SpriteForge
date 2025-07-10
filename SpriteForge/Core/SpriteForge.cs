@@ -90,6 +90,10 @@ public class SpriteForge {
     /// </para>
     /// </summary>
     public void Run() {
+        if (_player == null) {
+            _cameraYaw = 90f; // Default yaw to look straight ahead
+            _cameraPitch = 0f; // Default pitch to look straight ahead
+        }
         if (_entities.Count > 0) {
             Console.WriteLine("\n[SpriteForge] Entities: " + _entities.Count + "\n");
         }
@@ -140,7 +144,7 @@ public class SpriteForge {
 
         if (_dimension == GameDimension.ThreeD) {
             _camera3D = new Camera3D(
-                new Vector3(0, 0, _cameraDistance),
+                new Vector3(0, Configuration.WorldUnit, _cameraDistance),
                 new Vector3(0, 0, 0), 
                 Vector3.UnitY, 
                 65.0f, 
@@ -175,12 +179,6 @@ public class SpriteForge {
     private void UpdateCamera(float deltaTime) {
         if (_player == null) {
             if (_dimension == GameDimension.ThreeD) {
-                float wheel = Raylib.GetMouseWheelMove();
-                if (wheel != 0) {
-                    _cameraDistance -= wheel * 50f;
-                    _cameraDistance = Math.Clamp(_cameraDistance, 100f, 5000f);
-                }
-
                 if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
                     Vector2 delta = Raylib.GetMouseDelta();
                     _cameraYaw -= delta.X * _mouseSensitivity;
@@ -191,10 +189,10 @@ public class SpriteForge {
                 float yawRad = MathF.PI / 180f * _cameraYaw;
                 float pitchRad = MathF.PI / 180f * _cameraPitch;
 
-                Vector3 forward = new Vector3(
-                    -MathF.Sin(yawRad) * MathF.Cos(pitchRad),
+                Vector3 forward = new(
+                    MathF.Sin(yawRad) * MathF.Cos(pitchRad),
                     -MathF.Sin(pitchRad),
-                    -MathF.Cos(yawRad) * MathF.Cos(pitchRad)
+                    MathF.Cos(yawRad) * MathF.Cos(pitchRad)
                 );
                 Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
                 Vector3 movement = Vector3.Zero;
@@ -206,18 +204,17 @@ public class SpriteForge {
                 if (Raylib.IsKeyDown(KeyboardKey.Q)) movement += Vector3.UnitY;
                 if (Raylib.IsKeyDown(KeyboardKey.E)) movement -= Vector3.UnitY;
 
-                if (movement != Vector3.Zero) {
-                    movement = Vector3.Normalize(movement) * _cameraMovementSpeed * deltaTime;
-                    _camera3D.Target += movement;
+                float wheel = Raylib.GetMouseWheelMove();
+                if (wheel != 0) {
+                    _camera3D.Position += forward * (wheel * 50f);
                 }
 
-                Vector3 offset = new Vector3(
-                    _cameraDistance * MathF.Sin(yawRad) * MathF.Cos(pitchRad),
-                    _cameraDistance * MathF.Sin(pitchRad),
-                    _cameraDistance * MathF.Cos(yawRad) * MathF.Cos(pitchRad)
-                );
+                if (movement != Vector3.Zero) {
+                    movement = Vector3.Normalize(movement) * _cameraMovementSpeed * deltaTime;
+                    _camera3D.Position += movement;
+                }
 
-                _camera3D.Position = _camera3D.Target + offset;
+                _camera3D.Target = _camera3D.Position + forward;
             }
             else {
                 Vector2 movement = Vector2.Zero;

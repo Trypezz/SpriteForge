@@ -77,8 +77,8 @@ SpriteForge sf = new SpriteForgeInitializer()
 sf.Run();
 ```
 
-Now SpriteForge will initialize a 3D environment for you. You can Move the Cam just like in the 2D environment. Now you can look around by holding the `Right Mouse Button` and moving the mouse.
-If you scroll the `Mouse Wheel` you can zoom in and out just like in the 2D environment.
+Now SpriteForge will initialize a 3D environment for you. You can move the camera just like in the 2D environment and rotate your view by holding the `Right Mouse Button` and moving the mouse.
+If no player entity is present the camera is free and rotates around itself instead of around a fixed point. Use the `Mouse Wheel` to move forward or backward.
 
 ## Render Distance
 If you think you might need to see further you can easily adjust the `Render Distance`. Be aware that this could lead to performance issues.
