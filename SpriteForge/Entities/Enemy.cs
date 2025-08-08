@@ -12,7 +12,8 @@ public class Enemy(
     int y,
     int z,
     int width,
-    int height)
-    : Entity(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
+    int height,
+    float mass)
+    : Entity(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
     // Initialize enemy-specific properties if needed
 }

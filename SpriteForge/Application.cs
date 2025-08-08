@@ -1,4 +1,5 @@
-﻿using SpriteForge.Config;
+﻿using Raylib_cs;
+using SpriteForge.Config;
 using SpriteForge.Entities;
 using SpriteForge.Entities.BaseType;
 
@@ -8,26 +9,38 @@ using Core;
 public class Application {
     public static void Main() {
         SpriteForge spriteForge = new SpriteForgeInitializer()
-            .RenderIn3D(true)
-            .SetFullscreen(false)
+            .RenderIn3D(false)
             .Create();
-        /*
+        
         EntityCreator.RegisterEntityType<NPC>();
-        
-        Entity n = new EntityCreator()
-            .SetName("NPC")
-            .Create<NPC>();
-        
-        Entity p = new EntityCreator()
+
+        Entity p1 = new EntityCreator()
             .SetName("Player")
-            .SetHp(100)
-            .SetMaxHp(100)
-            .SetPosition(Configuration.WorldCenterX + 100, 0, 0)
             .SetControllable(true)
+            .SetPosition(Configuration.WorldCenterX - 250, 1000, 0)
+            .SetMass(100f)
+            .SetCollidable(true)
             .Create<Player>();
         
-        spriteForge.AddEntities(n, p);
-        */
+        Entity p2 = new EntityCreator()
+            .SetName("NPC")
+            .SetMass(10f)
+            .SetPosition(Configuration.WorldCenterX - 150, 1000, 0)
+            .SetCollidable(true)
+            .Create<NPC>();
+        
+        Entity p3 = new EntityCreator()
+            .SetName("Enemy")
+            .SetPosition(Configuration.WorldCenterX - 50, 1000, 0)
+            .SetMass(50f)
+            .SetCollidable(true)
+            .Create<Enemy>();
+        
+        p2.Color = Color.Purple;
+        p3.Color = Color.Yellow;
+        
+        spriteForge.AddEntities(p1, p2, p3);
+        
         spriteForge.Run();
     }
 }

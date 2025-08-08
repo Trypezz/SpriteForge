@@ -13,6 +13,12 @@ public class Player : Entity {
     private int _gold;
     private float _movementSpeed = 200f; // Default movement speed
     
+    // Physics properties
+    private bool _isFlying = false;
+    private float _lastSpacePressTime = 0f;
+    private int _spacePressCount = 0;
+    private const float DoublePressThreshold = 0.3f; // Time in seconds to consider a double press
+    
     public Player(
         string name,
         int hp,
@@ -23,8 +29,9 @@ public class Player : Entity {
         int y,
         int z,
         int width,
-        int height)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
+        int height,
+        float mass)
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
         InitPlayer();
     }
     
@@ -35,44 +42,79 @@ public class Player : Entity {
         _gold = 0;
     }
     
-    public override void Update(float deltaTime) {
+    public override void Update(float deltaTime, Camera3D cam) {
         // Player-specific update logic
-        if (IsControllable) {
-            float dx = 0, dy = 0, dz = 0;
+        float dx = 0, dy = 0, dz = 0;
 
-            if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
-                if (Raylib.IsKeyDown(KeyboardKey.Q)) dy += 1f; // Move up Y (Up in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.E)) dy -= 1f; // Move down Y (Down in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f; // Move Left X
-                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f; // Move Right X
-                if (Raylib.IsKeyDown(KeyboardKey.W)|| Raylib.IsKeyDown(KeyboardKey.Up)) dz -= 1f; // Move Up Z (Forward in 3D)
-                if (Raylib.IsKeyDown(KeyboardKey.S)|| Raylib.IsKeyDown(KeyboardKey.Down)) dz += 1f; // Move Down Z (Backward in 3D)
-            }
-            else {
-                if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= 1f;
-                if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += 1f;
-                if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= 1f;
-                if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += 1f;
+        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+            Vector3 forward = Vector3.Normalize(new Vector3(cam.Target.X - cam.Position.X, 0, cam.Target.Z - cam.Position.Z));
+            Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
+            Vector3 moveDir = Vector3.Zero;
+
+            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) moveDir += forward;
+            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) moveDir -= forward;
+            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) moveDir -= right;
+            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) moveDir += right;
+            
+            // Handle flying mode
+            if (Configuration.EnableDebugMode) {
+                if (Raylib.IsKeyPressed(KeyboardKey.Space)) {
+                    double currentTime = Raylib.GetTime();
+                    if (currentTime - _lastSpacePressTime < DoublePressThreshold) {
+                        _spacePressCount++;
+                    }
+                    else {
+                        _spacePressCount = 1; // Reset count if time exceeded
+                    }
+
+                    _lastSpacePressTime = (float)currentTime;
+
+                    if (_spacePressCount == 2) {
+                        _isFlying = !_isFlying; // Toggle flying mode on double space press
+                        _spacePressCount = 0; // Reset count after toggling
+                        VerticalVelocity = 0; // Reset vertical velocity when toggling flying
+                    }
+                }
             }
             
-            // Normalize movement vector
-            float length = (float) Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            if (length > 1) {
-                dx /= length;
-                dy /= length;
-                dz /= length;
+            if (IsOnGround && Raylib.IsKeyPressed(KeyboardKey.Space)) {
+                VerticalVelocity = JumpForce; // Apply jump force
+                IsOnGround = false; // Player is no longer on the ground
             }
             
-            // Update position based on movement speed and delta time
-            X += (int)(dx * _movementSpeed * deltaTime);
-            Y += (int)(dy * _movementSpeed * deltaTime);
-            Z += (int)(dz * _movementSpeed * deltaTime); // Only for 3D
+            // Remove Y movement from controls; let physics handle Y
+            if (moveDir != Vector3.Zero)
+                moveDir = Vector3.Normalize(moveDir);
+
+            X += (int)(moveDir.X * _movementSpeed * deltaTime);
+            Z += (int)(moveDir.Z * _movementSpeed * deltaTime);
+            // Do not update Y here!
             
-            // Clamp player position to the world boundaries
-            X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
-            Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
-            if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD)
-                Z = Math.Clamp(Z, 0, Configuration.WorldDepth - Width); // Only for 3D
+            if (_isFlying) {
+                if (Raylib.IsKeyDown(KeyboardKey.Space)) {
+                    Y += (int)(_movementSpeed * deltaTime); // Move up when flying
+                }
+                if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) {
+                    Y -= (int)(_movementSpeed * deltaTime); // Move down when flying
+                }
+            }
+        }
+        else {
+            // 2D movement logic
+            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= _movementSpeed * deltaTime;
+            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += _movementSpeed * deltaTime;
+            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= _movementSpeed * deltaTime;
+            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += _movementSpeed * deltaTime;
+
+            X += (int)dx;
+            Y += (int)dy;
+        }
+        
+        // Clamp player position to the world boundaries
+        X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
+        Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
+        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+            Z = Math.Clamp(Z, 0, Configuration.WorldDepth - Width); // Only for 3D
         }
         
         if (_xp >= _maxXp) {
@@ -80,7 +122,7 @@ public class Player : Entity {
         }
         
         // For default operations, call the base Update method
-        base.Update(deltaTime);
+        base.Update(deltaTime, cam);
     }
     
     public override void Render() {
@@ -95,7 +137,6 @@ public class Player : Entity {
     public override void OnCollision(Entity other) {
         // Player-specific collision logic
         base.OnCollision(other);
-        
     }
     
     public void GainXp(int amount) {

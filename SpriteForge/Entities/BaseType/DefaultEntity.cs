@@ -18,12 +18,13 @@ public class DefaultEntity : Entity {
         int y,
         int z,
         int width,
-        int height)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
+        int height,
+        float mass)
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
         // Initialize default entity properties if needed
     }
 
-    public override void Update(float deltaTime) {
+    public override void Update(float deltaTime, Camera3D cam) {
         // Default update logic for entities
     }
 

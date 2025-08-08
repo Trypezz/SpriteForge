@@ -32,6 +32,9 @@ public static class Configuration {
     public static int WorldCenterX => WorldWidth / 2; // Center X position based on world width
     public static int WorldCenterY => WorldHeight / 2; // Center Y position based on world height
     
+    public static float Gravity { get; set; } = 627.84f; // Default gravity value for the game world
+    public static float JumpForce { get; set; } = 675f; // Default jump force for the game world
+    
     // 3D Stuff
     /// <summary>
     /// This is the world unit size for 3D games.

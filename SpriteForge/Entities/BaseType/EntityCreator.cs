@@ -18,6 +18,7 @@ public class EntityCreator {
     private int _width = 1 * Configuration.WorldUnit, _height = 1 * Configuration.WorldUnit;
     private int _x = 0, _y = 0;
     private int _z = 0; // Z is only used for 3D entities, not for 2D
+    private float _mass = 1f;
 
     private bool _hasCustomPos = false;
 
@@ -106,6 +107,16 @@ public class EntityCreator {
         _hasCustomPos = true;
         return this;
     }
+    
+    /// <summary>
+    /// This sets the mass of the Entity for physics calculations. (Only used in 3D)
+    /// </summary>
+    /// <param name="mass"></param>
+    /// <returns></returns>
+    public EntityCreator SetMass(float mass) {
+        _mass = mass;
+        return this;
+    }
 
     /// <summary>
     /// Sets the size of the entity.
@@ -125,15 +136,15 @@ public class EntityCreator {
     }
     
     private Player BuildPlayer() {
-        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
+        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
     }
 
     private Enemy BuildEnemy() {
-        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
+        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
     }
     
     private DefaultEntity BuildDefaultEntity() {
-        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height);
+        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
     }
 
     /// <summary>
@@ -152,7 +163,8 @@ public class EntityCreator {
         ConstructorInfo? ctor = typeof(T).GetConstructor([
             typeof(string), typeof(int), typeof(int),
             typeof(bool), typeof(bool),
-            typeof(int), typeof(int), typeof(int), typeof(int), typeof(int)
+            typeof(int), typeof(int), typeof(int), typeof(int),
+            typeof(int), typeof(float)
         ]);
 
         if (ctor == null) {
@@ -190,14 +202,15 @@ public class EntityCreator {
             ConstructorInfo? ctor = typeof(T).GetConstructor([
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
-                typeof(int), typeof(int), typeof(int), typeof(int), typeof(int)
+                typeof(int), typeof(int), typeof(int), typeof(int),
+                typeof(int),typeof(float) 
             ]);
             
             if (ctor != null) {
                 return (Entity)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
-                    _x, _y, _z, _width, _height
+                    _x, _y, _z, _width, _height, _mass
                 ]);
             }
         }
@@ -217,7 +230,8 @@ public class EntityCreator {
             _y,
             _z,
             _width,
-            _height
+            _height,
+            _mass
         );
     }
 }

@@ -108,7 +108,7 @@ public class SpriteForge {
             }
             float deltaTime = Raylib.GetFrameTime();
 
-            Update(deltaTime);
+            Update(deltaTime, _camera3D);
             Render();
         }
 
@@ -186,10 +186,17 @@ public class SpriteForge {
     /// Updates everything in every frame depending on the DeltaTime
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
-    private void Update(float deltaTime) {
+    private void Update(float deltaTime, Camera3D cam) {
         UpdateCamera(deltaTime);
         foreach (Entity entity in _entities.OfType<Entity>()) {
-            entity.Update(deltaTime);
+            entity.Update(deltaTime, cam);
+        }
+        for (int i = 0; i < _entities.Count; i++) {
+            for (int j = i + 1; j < _entities.Count; j++) {
+                Entity a = _entities[i];
+                Entity b = _entities[j];
+                a.OnCollision(b);
+            }
         }
     }
     

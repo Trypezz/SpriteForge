@@ -16,14 +16,15 @@ public class NPC : Entity {
         int y,
         int z,
         int width,
-        int height) :
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
+        int height,
+        float mass) :
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
     }
     
-    public override void Update(float deltaTime) {
+    public override void Update(float deltaTime, Camera3D cam) {
         // NPC-specific update logic can be added here
         // For now, just call the base update method
-        base.Update(deltaTime);
+        base.Update(deltaTime, cam);
     }
     
     public override void Render() {
