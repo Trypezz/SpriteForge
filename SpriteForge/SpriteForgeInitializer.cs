@@ -131,18 +131,19 @@ public class SpriteForgeInitializer {
     /// <summary>
     /// This is only used for 3D games and determines the rendering distance.
     /// </summary>
-    /// <param name="distance">Far clip plane distance (How far the camera can see)</param>
+    /// <param name="distance">Distance in WorldUnits (How far the camera can see)</param>
     /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetRenderDistance(double distance) {
+    public SpriteForgeInitializer SetRenderDistance(int distance) {
         _farPlane = distance;
         return this;
     }
     
     /// <summary>
     /// Sets whether VSync is enabled or disabled. VSync synchronizes the frame rate of the game with the monitor's refresh rate to prevent screen tearing.
+    /// <para>NEVER DISABLE WITH UNLIMITED FRAMERATE! Your keyboard will not be recognized because the frame is too fast to handle your input.</para>
     /// </summary>
     /// <param name="enable"></param>
-    /// <returns></returns>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetVSync(bool enable) {
         _vsync = enable;
         return this;

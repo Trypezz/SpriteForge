@@ -29,7 +29,8 @@ public static class Configuration {
     public static string WindowTitle { get; set; } = "SpriteForge";
     
     /// <summary>
-    /// This is the default TargetFPS for the SpriteForge Engine.
+    /// This is the default TargetFPS for the SpriteForge Engine. Default: 60
+    /// <para>For better performance you should leave it as is.</para>
     /// <para>Can be changed via SpriteForgeInitializer!</para>
     /// </summary>
     public static int TargetFps { get; set; } = 60;
@@ -73,7 +74,8 @@ public static class Configuration {
     
     
     /// <summary>
-    /// This is the default option for enabling VSync for the SpriteForge Engine.
+    /// This is the default option for enabling VSync for the SpriteForge Engine. Default: true
+    /// <para>For better performance you should leave it as is</para>
     /// <para>Can be changed via SpriteForgeInitializer!</para>
     /// </summary>
     public static bool VSyncEnabled = true; // Default for enabling VSync
@@ -156,7 +158,8 @@ public static class Configuration {
     public static double NearPlane { get; set; } = 0.1; // Near plane for 3D games
     
     /// <summary>
-    /// This is the far plane for 3D games. (How far the camera can see) Default is 5000.0.
+    /// This is the far plane for 3D games. (How far the camera can see) Default: 50
+    /// <para>Remember: Higher render distance = worse performance</para>
     /// </summary>
-    public static double FarPlane { get; set; } = 5000.0; // Far plane for 3D games
+    public static int FarPlane { get; set; } = 50; // Far plane for 3D games
 }

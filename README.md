@@ -168,7 +168,8 @@ Here is how you use it:
 Entity player = new EntityCreator()
     .SetName("Hero")
     .SetMaxHp(100)
-    .SetPosition(Configuration.WorldCenterX, 0, Configuration.WorldCenterZ) // if you are in a "D environment use SetPosition(x, z);
+    //                         X             Y                Z
+    .SetPosition(Configuration.WorldCenterX, 0, Configuration.WorldCenterZ) // if you are in a "2D environment use SetPosition(x, y);
     .SetControllable(true) // this is to be able to control this entity
     .SetCollidable(true) // For Collision Detection
     .SetMass(100) // For "weight" so the physics work properly (Default: 1)

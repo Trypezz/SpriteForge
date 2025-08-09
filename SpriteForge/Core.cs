@@ -45,7 +45,7 @@ public class Core {
     private float _cameraYaw = 0f; // Horizontal rotation for 3D
     private float _cameraPitch = 45f; // Vertical rotation for 3D
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
-    private float _cameraDistance = 800f; // Distance from the player in 3D
+    private float _cameraDistance = 200f; // Distance from the player in 3D
     private const float _cameraMovementSpeed = 300f; // Manual camera movement speed in 3D
     
     public static GameDimension Dimension { get; private set; }
@@ -73,8 +73,8 @@ public class Core {
         _worldHeight = worldHeight;
         _worldDepth = worldDepth;
         _nearPlane = nearPlane;
-        _farPlane = farPlane;
         WorldUnit = worldUnit;
+        _farPlane = farPlane * WorldUnit;
 
         // Window related stuff
         _width = width;
@@ -279,7 +279,7 @@ public class Core {
             float wheel = Raylib.GetMouseWheelMove();
             if (wheel != 0) {
                 _cameraDistance -= wheel * 50f; // Adjust zoom speed as needed
-                _cameraDistance = Math.Clamp(_cameraDistance, 100f, 5000f); // Limit zoom distance
+                _cameraDistance = Math.Clamp(_cameraDistance, 100f, 10000f); // Limit zoom distance
             }
             
             
@@ -321,6 +321,13 @@ public class Core {
 
         // 3D Rendering
         if (_dimension == GameDimension.ThreeD) {
+            if (_player == null) {
+                Vector3 pos = _camera3D.Position;
+                string camPosText = $"Camera Pos: X={pos.X:F2}, Y={pos.Y:F2}, Z={pos.Z:F2}";
+                int textWidth = Raylib.MeasureText(camPosText, 20);
+                Raylib.DrawText(camPosText, _width - textWidth, 40, 20, Color.White);
+            }
+            
             Raylib.BeginMode3D(_camera3D);
             // Rendering Components
             foreach (Entity entity in _entities) {
@@ -352,11 +359,16 @@ public class Core {
         }
 
         // Draw Overlays
-        if (_dimension == GameDimension.ThreeD)
-            foreach (Entity entity in _entities)
+        if (_dimension == GameDimension.ThreeD) {
+            foreach (Entity entity in _entities) {
                 entity?.RenderDebugInfos(_camera3D);
+            }
+        }
 
-        if (_showFps) Raylib.DrawFPS((int)(_width * 0.02), (int)(_height * 0.02));
+        if (_showFps) {
+            Raylib.DrawFPS((int)(_width * 0.02), (int)(_height * 0.02));
+        }
+        
         Raylib.EndDrawing();
     }
 
