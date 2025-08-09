@@ -103,7 +103,7 @@ We need to initialize the `Core`.
 Just think of it as asking the SpriteForge Core to do something for us. You can put the following code into your `Main.cs` file:
 
 ```csharp
-using SpriteForge.Core;
+using SpriteForge;
 
 public class Application {
     public static void Main() {
