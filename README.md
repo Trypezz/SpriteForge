@@ -81,7 +81,7 @@ If you're using Jetbrains Rider do this:
     ```xml
         <add key="repositoryPath" value="C:Path\to\your\packages\folder" />
     ```
-#### ⚠️ IMPORTANT: Do not forget to change the path to your `packages`-Folder you've created before!
+#### ⚠️ IMPORTANT: Do not forget to change the path to your `packages`-Folder you've created before! Do not forget that this is a global configuration file! Every other project that uses `NuGet` can use these folders to get packages!
 
 - Now, open the Terminal with `Alt + F12` or by clicking the Terminal-Icon on the left.
 - Move into the folder where your `.csproj`-File is in with:
