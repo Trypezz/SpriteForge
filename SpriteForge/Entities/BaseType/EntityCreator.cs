@@ -15,10 +15,10 @@ public class EntityCreator {
     private int _maxHp = 1;
     private bool _isCollidable = true;
     private bool _isControllable = false;
-    private int _width = 1 * Configuration.WorldUnit, _height = 1 * Configuration.WorldUnit;
+    private int _width = 1 * Core.SpriteForge.WorldUnit, _height = 1 * Core.SpriteForge.WorldUnit;
     private int _x = 0, _y = 0;
     private int _z = 0; // Z is only used for 3D entities, not for 2D
-    private float _mass = 1f;
+    private double _mass = 1;
 
     private bool _hasCustomPos = false;
 
@@ -113,7 +113,7 @@ public class EntityCreator {
     /// </summary>
     /// <param name="mass"></param>
     /// <returns></returns>
-    public EntityCreator SetMass(float mass) {
+    public EntityCreator SetMass(double mass) {
         _mass = mass;
         return this;
     }
@@ -130,8 +130,8 @@ public class EntityCreator {
     /// </example>
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetSize(int width, int height) {
-        _width = width * Configuration.WorldUnit;
-        _height = height * Configuration.WorldUnit;
+        _width = width * Core.SpriteForge.WorldUnit;
+        _height = height * Core.SpriteForge.WorldUnit;
         return this;
     }
     

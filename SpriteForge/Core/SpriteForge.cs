@@ -32,7 +32,12 @@ public class SpriteForge {
     private double _nearPlane;
     private double _farPlane;
     private bool _vsync;
+    public static int WorldUnit;
     private Player? _player;
+    
+    // Gravity and Physics related stuff
+    public static double Gravity;
+    public static double JumpForce;
     
     // Camera control fields for 3D
     private float _cameraYaw = 0f; // Horizontal rotation for 3D
@@ -49,38 +54,36 @@ public class SpriteForge {
     /// <summary>
     /// Initialize a SpriteForge-Window with custom values.
     /// </summary>
-    /// <param name="width">Width of the Window</param>
-    /// <param name="height">Height of the Window</param>
-    /// <param name="title">Title if the Window</param>
-    /// <param name="targetFps">Target-FPS (Maximum)</param>
-    /// <param name="showFps">Set to show FPS in Window.</param>
-    /// <param name="enableLowLevelLogs">Set to enable Low-Level-Logs provided by Raylib</param>
-    /// <param name="dimension">Selects between 2D and 3D mode</param>
-    /// <param name="worldWidth">Width of the World</param>
-    /// <param name="worldHeight">Height of the World</param>
-    /// <param name="worldDepth">Depth of the World</param>
-    /// <param name="nearPlane">Near Plane for 3D</param>
-    /// <param name="farPlane">Far Plane for 3D</param>
-    /// <param name="vsync">VSync for the Window</param>
     public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
-        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen) {
-        _width = width;
-        _height = height;
-        _title = title;
+        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen, int worldUnit,
+        double gravity, double jumpForce) {
         _targetFps = targetFps;
         _showFps = showFps;
         _enableLowLevelLogs = enableLowLevelLogs;
+        
+        // Dimension related stuff
         _dimension = dimension;
         Dimension = dimension;
         
+        
+        // World related stuff
         _worldWidth = worldWidth;
         _worldHeight = worldHeight;
         _worldDepth = worldDepth;
         _nearPlane = nearPlane;
         _farPlane = farPlane;
+        WorldUnit = worldUnit;
 
+        // Window related stuff
+        _width = width;
+        _height = height;
+        _title = title;
         _vsync = vsync;
         _fullscreen = fullscreen;
+        
+        // Physics related stuff
+        Gravity = gravity;
+        JumpForce = jumpForce;
         
         InitSpriteForge();
     }
@@ -164,7 +167,7 @@ public class SpriteForge {
 
         if (_dimension == GameDimension.ThreeD) {
             _camera3D = new Camera3D(
-                new Vector3(Configuration.WorldCenterX, Configuration.WorldUnit, _cameraDistance),
+                new Vector3(Configuration.WorldCenterX, WorldUnit, _cameraDistance),
                 new Vector3(0, 0, 0), 
                 Vector3.UnitY, 
                 65.0f, 
@@ -436,14 +439,14 @@ public class SpriteForge {
     }
 
     private void DrawWorldGrid3D() {
-        int gridSlicesX = _worldWidth / Configuration.WorldUnit;
-        int gridSlicesZ = _worldDepth / Configuration.WorldUnit;
+        int gridSlicesX = _worldWidth / WorldUnit;
+        int gridSlicesZ = _worldDepth / WorldUnit;
         
         Color gridColor = Color.LightGray;
         
         // Draw vertical lines
         for (int i = 0; i <= gridSlicesX; i++) {
-            float x = i * Configuration.WorldUnit;
+            float x = i * WorldUnit;
             Raylib.DrawLine3D(
                 new Vector3(x, 0, 0),
                 new Vector3(x, 0, _worldDepth),
@@ -452,7 +455,7 @@ public class SpriteForge {
         
         // Draw horizontal lines
         for (int j = 0; j <= gridSlicesZ; j++) {
-            float z = j * Configuration.WorldUnit;
+            float z = j * WorldUnit;
             Raylib.DrawLine3D(
                 new Vector3(0, 0, z),
                 new Vector3(_worldWidth, 0, z),
@@ -461,21 +464,21 @@ public class SpriteForge {
     }
 
     private void DrawWorldGrid2D() {
-        int gridSlicesX = _worldWidth / Configuration.WorldUnit;
-        int gridSlicesY = _worldHeight / Configuration.WorldUnit;
+        int gridSlicesX = _worldWidth / WorldUnit;
+        int gridSlicesY = _worldHeight / WorldUnit;
         
         Color gridColor = Color.LightGray;
         
         // Draw vertical lines
         for (int i = 0; i <= gridSlicesX; i++) {
-            int x = i * Configuration.WorldUnit;
+            int x = i * WorldUnit;
             Raylib.DrawLine(x, 0, x, _worldHeight, gridColor);
         }
         
         // Draw horizontal lines
         
         for (int j = 0; j <= gridSlicesY; j++) {
-            int y = j * Configuration.WorldUnit;
+            int y = j * WorldUnit;
             Raylib.DrawLine(0, y, _worldWidth, y, gridColor);
         }
     }

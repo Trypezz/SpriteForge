@@ -16,10 +16,15 @@ public class SpriteForgeInitializer {
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
     private GameDimension _dimension = Configuration.Dimension;
     private bool _vsync = Configuration.VSyncEnabled;
+    private int _worldUnit = Configuration.WorldUnit;
     
     private int _worldWidth = Configuration.WorldWidth;
     private int _worldHeight = Configuration.WorldHeight;
     private int _worldDepth = Configuration.WorldDepth;
+    
+    // gravity settings
+    private double _gravity = Configuration.Gravity;
+    private double _jumpForce = Configuration.JumpForce;
     
     // Render distance settings for 3D games
     private double _nearPlane = Configuration.NearPlane;
@@ -33,6 +38,41 @@ public class SpriteForgeInitializer {
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetWidth(int width) {
         _width = width;
+        return this;
+    }
+    
+    /// <summary>
+    /// This sets the world unit size for 3D games. Default is 64, which means 1 world unit equals 64 pixels.
+    /// </summary>
+    /// <param name="worldUnit"></param>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetWorldUnit(int worldUnit) {
+        _worldUnit = worldUnit;
+        return this;
+    }
+    
+    /// <summary>
+    /// This sets the gravity value for the game world. Default is 5, which means 5 pixels per second.
+    /// </summary>
+    /// <param name="gravity"></param>
+    /// <para>It's more like a base force than actual pixels</para>
+    /// <para>Just experiment with it :D</para>
+    ///<returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetGravity(double gravity) {
+        _gravity = gravity;
+        return this;
+    }
+    
+    
+    /// <summary>
+    /// This sets the jump force for the game world. Default is 700, which means 700 pixels per second.
+    /// </summary>
+    /// <param name="jumpForce"></param>
+    /// <para>It's more like a base force than actual pixels.</para>
+    /// <para>Just experiment with it :D</para>
+    ///<returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer SetJumpForce(double jumpForce) {
+        _jumpForce = jumpForce;
         return this;
     }
     
@@ -197,7 +237,10 @@ public class SpriteForgeInitializer {
             _nearPlane,
             _farPlane,
             _vsync,
-            _fullscreen
+            _fullscreen,
+            _worldUnit,
+            _gravity,
+            _jumpForce
             );
     }
 }

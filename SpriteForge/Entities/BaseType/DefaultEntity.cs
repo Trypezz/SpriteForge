@@ -19,7 +19,7 @@ public class DefaultEntity : Entity {
         int z,
         int width,
         int height,
-        float mass)
+        double mass)
         : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
         // Initialize default entity properties if needed
     }

@@ -24,18 +24,51 @@ public abstract class Entity {
     private int _z = 0; // Only for 3D Rendering, not used in 2D
     
     // gravity properties
-    private float _verticalVelocity; // Vertical velocity for gravity effects
-    private float _gravity = 0f; // Gravity constant, can be adjusted for different effects
-    private float _jumpForce = 0f; // Force applied when jumping, can be adjusted for different effects
+    /// <summary>
+    /// Vertical velocity for gravity effects. It is used to simulate falling and jumping.
+    /// </summary>
+    private double _verticalVelocity; // Vertical velocity for gravity effects
+    
+    /// <summary>
+    /// This is the gravity constant used for the Entity. It is used to simulate gravity effects on the Entity.
+    /// </summary>
+    private double _gravity = 0; // Gravity constant, can be adjusted for different effects
+    
+    /// <summary>
+    /// This is the jump force applied to the Entity when jumping. It is used to simulate jumping effects.
+    /// </summary>
+    private double _jumpForce = 0f; // Force applied when jumping, can be adjusted for different effects
+    
+    /// <summary>
+    /// This is a simple ground check to determine if the Entity is on the ground. It is used to prevent jumping when not on the ground.
+    /// </summary>
     private bool _isOnGround; // Simple ground check, can be improved with actual collision detection
-    private float _mass; // Mass of the entity, can be used for physics calculations
+    
+    /// <summary>
+    /// This is the mass of the Entity. It is used for physics calculations, such as gravity and jumping.
+    /// </summary>
+    private double _mass; // Mass of the entity, can be used for physics calculations
     
     // Hitbox properties
+    /// <summary>
+    /// This is the Entity's Width. It is used to determine the size of the Entity and their Hitbox in the game world.
+    /// </summary>
     private int _width;
+    
+    /// <summary>
+    /// This is the Entity's Height. It is used to determine the size of the Entity and their Hitbox in the game world.
+    /// </summary>
     private int _height;
+    
+    /// <summary>
+    /// This is the Entity's Hitbox. It is used to determine the collision area of the Entity in the game world.
+    /// </summary>
     private Rectangle Hitbox => new Rectangle(_x, _y, _width, _height);
     
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height, float mass) {
+    /// <summary>
+    /// This is the Entity's Base Constructor. It initializes the Entity with basic properties such as name, health, position, size, and physics properties.
+    /// </summary>
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height, double mass) {
         _name = name;
         this._hp = hp;
         this._maxHp = maxHp;
@@ -48,8 +81,8 @@ public abstract class Entity {
         _width = width;
         _height = height;
         _isOnGround = false; // Initialize ground state
-        _verticalVelocity = 0f; // Initialize vertical velocity
-        _gravity = Configuration.Gravity; // Set gravity from configuration
+        _verticalVelocity = 0; // Initialize vertical velocity
+        _gravity = Configuration.GravityG; // Set gravity from configuration
         _jumpForce = Configuration.JumpForce; // Set jump force from configuration
         _mass = mass; // Set mass for physics calculations
     }
@@ -61,7 +94,7 @@ public abstract class Entity {
     public virtual void Update(float deltaTime, Camera3D cam) {
         // Default update logic, can be overridden by derived classes
         if (Core.SpriteForge.Dimension == GameDimension.ThreeD) {
-            handleGravity(deltaTime);
+            HandleGravity(deltaTime);
         }
     }
 
@@ -117,8 +150,8 @@ public abstract class Entity {
 
             Raylib.DrawText(
                 $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64}",
-                (int)screenPos.X - Configuration.WorldUnit * 4,
-                (int)screenPos.Y - Configuration.WorldUnit,
+                (int)screenPos.X - Core.SpriteForge.WorldUnit * 4,
+                (int)screenPos.Y - Core.SpriteForge.WorldUnit,
                 fontSize,
                 Color.White
             );
@@ -126,7 +159,7 @@ public abstract class Entity {
     }
     
     /// <summary>
-    /// This is the Entity's base OnCollision method. It's a simple collision check between Entities if both of them are collidable.
+    /// This is the Entity's base OnCollision method. It first checks if a collision id possible and then handles the collision logic.
     /// </summary>
     /// <param name="other"></param>
     public virtual void OnCollision(Entity other) {
@@ -162,6 +195,10 @@ public abstract class Entity {
         }
     }
     
+    /// <summary>
+    /// This method blocks the path of the entity when a collision occurs.
+    /// </summary>
+    /// <param name="other"></param>
     private void BlockPath(Entity other) {
         if (Core.SpriteForge.Dimension == GameDimension.TwoD) {
             // TODO: Implement 2D collision blocking logic
@@ -175,11 +212,10 @@ public abstract class Entity {
     /// This method handles gravity effects on the entity.
     /// </summary>
     /// <param name="deltaTime"></param>
-
-    private void handleGravity(float deltaTime) {
-        float gravityMult = 1f; // Reset gravity multiplier for normal physics
+    private void HandleGravity(float deltaTime) {
+        double gravityMult = 1; // Reset gravity multiplier for every update
         if (!IsOnGround) {
-            gravityMult = (Configuration.Gravity + Mass) * 5f; // Increase gravity multiplier when not flying
+            gravityMult = (Configuration.GravityG + Mass) * Configuration.Gravity; // Increase gravity multiplier when in air
         }
 
         VerticalVelocity -= gravityMult * deltaTime;
@@ -193,13 +229,12 @@ public abstract class Entity {
     }
     
     // Getters and Setters
-    
     public Color Color {
         get => _color;
         set => _color = value; // Used for rendering
     }
     
-    public float Mass {
+    public double Mass {
         get => _mass;
         set => _mass = value; // Used for physics calculations
     }
@@ -267,17 +302,17 @@ public abstract class Entity {
         set => _height = value;
     }
     
-    public float VerticalVelocity {
+    public double VerticalVelocity {
         get => _verticalVelocity;
         set => _verticalVelocity = value; // Used for jumping and gravity effects
     }
     
-    public float Gravity {
+    public double Gravity {
         get => _gravity;
         set => _gravity = value; // Used for gravity effects
     }
 
-    public float JumpForce {
+    public double JumpForce {
         get => _jumpForce;
         set => _jumpForce = value; // Used for jumping effects
     }

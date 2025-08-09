@@ -7,34 +7,49 @@ With SpriteForge, you can build games in minutes – and learn how they work as 
 Based on the powerful [Raylib](https://www.raylib.com/) library, SpriteForge simplifies the process of building games, especially for beginners and rapid prototyping.
 
 ### Why SpriteForge?
-Because everyone who learns programming wants to make a video game at some point - including me!
-SpriteForge was born out of frustration with the standard libraries: constant NullPointerExceptions, always forgetting to set something, unnecessary effort... that took the fun out of it for me.
-That's why I created SpriteForge, to take these hurdles away from beginners and let them get straight into the magic of game development.
+Because at some point, almost every aspiring programmer dreams of making their own video game – and I was no exception!
+SpriteForge was born out of my own frustration with the limitations and quirks of standard game libraries: endless `NullPointerExceptions`, `cryptic error messages`, `boilerplate setup code` you always seem to forget, and an overall `clunky workflow` that constantly pulled me out of the creative flow.
+Instead of feeling the joy of bringing a game idea to life, I found myself fighting the framework more than actually making a game.
+
+That’s why I created SpriteForge – to remove these barriers and make game development feel approachable and fun again. My goal is to let beginners skip the tedious setup phase and dive straight into what matters most: building worlds, telling stories, and experiencing the magic of game creation without being overwhelmed by technical headaches.
 
 ## Take it easy
-SpriteForge is designed to be easy to use, even for beginners.
-Because almost everything is handled for you, there's no need to worry about common issues like `NullPointerExceptions`, or things like `Did I forget setting anything up?`.
-SpriteForge has default settings for almost everything, so you can just start coding and see the results.
+SpriteForge is designed with ease of use at its core, so even someone completely new to programming can pick it up and start building right away.
+Most of the heavy lifting is done behind the scenes: rendering pipelines, asset initialization, object handling etc. – all handled automatically. This means you won’t be tripping over common pitfalls like `NullPointerExceptions` or asking yourself “Did I forget to configure something?”
+
+Thanks to carefully chosen defaults for almost every setting, you can open a project, start typing code, and instantly see your work come to life. No lengthy setup steps, tedious boilerplate (unless you want to), just an immediate path from idea to playable result.
 
 ### Not a beginner?
-You already know how to make games in C#? Great! SpriteForge is still for you!
-Even for the pros out there, SpriteForge can be a great tool to quickly prototype ideas or make small games.
+Already know your way around C# game development? Perfect – SpriteForge still has something to offer you!
+For experienced developers, it’s a powerful sandbox for rapidly prototyping concepts, testing gameplay mechanics, or crafting smaller-scale projects without getting bogged down in repetitive setup tasks.
+By handling the essentials automatically, SpriteForge lets you focus on experimenting with ideas and polishing your vision, instead of constantly managing low-level details. It’s a time-saver, a creative accelerator, and a stress-free way to get ideas onto the screen faster than ever.
 
 ## Requirements
 - dotnet 9.0 or higher
 - A C# IDE (e.g. Visual Studio, Rider, etc.)
 
+## Current Highlight Features
+- Easy 2D and 3D rendering
+- Built-in entity system
+- Simple camera controls
+- Physics & collision handling
+- Rapid prototyping support
 
 ## Future Plans
-- Feature to add Sprites
-- Feature to use 3D Models (from Blender etc...)
-- Feature to implement own music
+- Better collision detecting
+  - more precise and customizable shapes
+- improved physics
+- Sprite handling
+- Music/Sound handling
+- 3D Model Support (from Blender etc...)
 
 ## WIP (Work in Progress)
 SpriteForge is a fun project, so it's still expanding.
 If there is anything you would like to see in SpriteForge, please let me know!
 Please keep in mind that this is a hobby project, and I'm working on it in my free time.
 So bugs and missing features are to be expected.
+
+If you have something you think you can help with contact me on [Discord](https://discordapp.com/users/411575050475405312)!
 
 # First things First!
 **Play Around!** You can look into the SpriteForge Source Code by holding `Ctrl` and clicking the desired method or class.
@@ -45,7 +60,14 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
 2. [2D and 3D](#2d-and-3d)
    1. [Render Distance](#render-distance)
 3. [Entity System](#entity-system)
-    1. [Making Entities Visible](#making-entities-visible)
+   1. [Making Entities Visible](#making-entities-visible)
+   2. [Custom Entities](#custom-entities)
+
+---
+## Note For Me (Creator)
+#### ⚠️ IMPORTANT: I need to look up how to add custom packages!!!
+
+---
 
 # Getting Started
 
@@ -77,8 +99,10 @@ SpriteForge sf = new SpriteForgeInitializer()
 sf.Run();
 ```
 
+#### ⚠️ IMPORTANT: If you want to have back the default values than just remove this option in the Creators!
+
 Now SpriteForge will initialize a 3D environment for you. You can move the camera just like in the 2D environment and rotate your view by holding the `Right Mouse Button` and moving the mouse.
-If no player entity is present the camera is free and rotates around itself instead of around a fixed point. Use the `Mouse Wheel` to move forward or backward.
+If no player entity is present the camera is free and rotates around itself instead of around a fixed point. Use the `Mouse Wheel` to zoom in and out.
 
 ## Render Distance
 If you think you might need to see further you can easily adjust the `Render Distance`. Be aware that this could lead to performance issues.
@@ -88,6 +112,19 @@ This is how you do it:
 SpriteForge sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
     .SetRenderDistance(7500) // This means you can look 7500 World Units into the distance. 1 World Unit is 64 Pixels by Default.
+    .SetWorldUnit(100) // With this you can change the Pixelvalue of 1 WorldUnit (With this example: 1 WorldUnit will be 100 Pixels)
+    .Create();
+
+sf.Run();
+```
+
+If you want to change some things with the physics, there are options for that. Just experiment with them:
+
+```csharp
+SpriteForge sf = new SpriteForgeInitializer()
+    .RenderIn3D(true)
+    .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 5 is the Default.
+    .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels)
     .Create();
 
 sf.Run();
@@ -104,6 +141,7 @@ Entity player = new EntityCreator()
     .SetPosition(250, 250) // if you are in a 3D environment use SetPosition(x, y, z);
     .SetControllable(true) // this is to be able to control this entity
     .SetCollidable(true) // For Collision Detection
+    .SetMass(100) // For "weight" so the physics work properly (Default: 1)
     .Create<Player>(); // Here you can specify what type of entity you want to create
 ```
 
@@ -126,9 +164,10 @@ or with this you can add multiple Entities at once:
 sf.AddEntities(player, npc1, npc2...); // etc
 ```
 
-Now you should see the Player and you can control it. The cam is fixed to the player.
+Now you should see the Player and you can control it. The cam is fixed to the player. You can use `Spacebar` to Jump.
+If you are in DebugMode you can hold `Spacebar` to fly upwards with your entity and `Left Shift` to move downwards. Pressing `Spacebar` twice and fast you'll fall to the ground. 
 
-# Custom Entities
+## Custom Entities
 So I guess you want to create your own Entities. Maybe an NPC. So let's do that its quite simple.
 
 First you need a Class. In this Example we use the provided NPC class by SpriteForge. It looks like this:
@@ -145,8 +184,9 @@ public class NPC : Entity {
         int y,
         int z,
         int width,
-        int height) :
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height) {
+        int height,
+        double mass) : // Crucial for physics
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
     }
 }
 ```

@@ -30,7 +30,7 @@ public class Player : Entity {
         int z,
         int width,
         int height,
-        float mass)
+        double mass)
         : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
         InitPlayer();
     }
@@ -75,6 +75,15 @@ public class Player : Entity {
                         VerticalVelocity = 0; // Reset vertical velocity when toggling flying
                     }
                 }
+                
+                if (_isFlying) {
+                    if (Raylib.IsKeyDown(KeyboardKey.Space)) {
+                        Y += (int)(_movementSpeed * deltaTime); // Move up when flying
+                    }
+                    if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) {
+                        Y -= (int)(_movementSpeed * deltaTime); // Move down when flying
+                    }
+                }
             }
             
             if (IsOnGround && Raylib.IsKeyPressed(KeyboardKey.Space)) {
@@ -89,15 +98,6 @@ public class Player : Entity {
             X += (int)(moveDir.X * _movementSpeed * deltaTime);
             Z += (int)(moveDir.Z * _movementSpeed * deltaTime);
             // Do not update Y here!
-            
-            if (_isFlying) {
-                if (Raylib.IsKeyDown(KeyboardKey.Space)) {
-                    Y += (int)(_movementSpeed * deltaTime); // Move up when flying
-                }
-                if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) {
-                    Y -= (int)(_movementSpeed * deltaTime); // Move down when flying
-                }
-            }
         }
         else {
             // 2D movement logic
