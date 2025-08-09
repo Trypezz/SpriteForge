@@ -200,6 +200,7 @@ If you are in DebugMode you can press `G` to toggle gravity. Holding `Spacebar` 
 
 ## Custom Entities
 So I guess you want to create your own Entities. Maybe an NPC. So let's do that its quite simple.
+#### ⚠️ IMPORTANT: Keep in mind that this is a blueprint for all entities. They have to be inside your constructor, no matter if you need or use them! It is to make any type of Entity easier.
 
 First you need a Class. In this Example we use the provided NPC class by SpriteForge. It looks like this:
 
@@ -216,8 +217,9 @@ public class NPC : Entity {
         int z,
         int width,
         int height,
+        double jumpforce, // Crucial for creating 'living' Entities
         double mass) : // Crucial for physics
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
     }
 }
 ```
