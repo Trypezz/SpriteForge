@@ -1,9 +1,9 @@
 ﻿using System.Numerics;
 using Raylib_cs;
 using SpriteForge.Config;
-using SpriteForge.Core;
+using SpriteForge.Config.Core;
 
-namespace SpriteForge.Entities.BaseType;
+namespace SpriteForge.Config.Entities.BaseType;
 
 /// <summary>
 /// This is an abstract Entity Class. It is used to update and render Objects as Entites.
@@ -93,7 +93,7 @@ public abstract class Entity {
     /// <param name="deltaTime"></param>
     public virtual void Update(float deltaTime, Camera3D cam) {
         // Default update logic, can be overridden by derived classes
-        if (Core.SpriteForge.Dimension == GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             HandleGravity(deltaTime);
         }
     }
@@ -104,7 +104,7 @@ public abstract class Entity {
     /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == Core.GameDimension.ThreeD) {
             Vector3 center = new Vector3(
                 _x + _width / 2f,
                 _y + _height / 2f,
@@ -122,7 +122,7 @@ public abstract class Entity {
             }
         }
         
-        if (Configuration.EnableDebugMode && Core.SpriteForge.Dimension == Core.GameDimension.TwoD) {
+        if (Configuration.EnableDebugMode && SpriteForge.Core.Dimension == GameDimension.TwoD) {
             Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 40, 10, Color.White);
         }
     }
@@ -134,7 +134,7 @@ public abstract class Entity {
     public virtual void RenderDebugInfos(Camera3D camera) {
         if (!Configuration.EnableDebugMode) return;
 
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             Vector3 aboveEntity = new Vector3(
                 _x + _width / 2f,
                 _y + _height + 5,
@@ -150,8 +150,8 @@ public abstract class Entity {
 
             Raylib.DrawText(
                 $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64}",
-                (int)screenPos.X - Core.SpriteForge.WorldUnit * 4,
-                (int)screenPos.Y - Core.SpriteForge.WorldUnit,
+                (int)screenPos.X - SpriteForge.Core.WorldUnit * 4,
+                (int)screenPos.Y - SpriteForge.Core.WorldUnit,
                 fontSize,
                 Color.White
             );
@@ -167,7 +167,7 @@ public abstract class Entity {
         if (!_isAlive || !_isCollidable || !other.IsCollidable || !other.IsAlive) return;
         
         // 2D Collision Detection
-        if (Core.SpriteForge.Dimension == GameDimension.TwoD) {
+        if (SpriteForge.Core.Dimension == GameDimension.TwoD) {
             if (Raylib.GetCollisionRec(this.Hitbox, other.Hitbox).Width > 0) {
                 Console.WriteLine($"{_name} collided with {other.Name}");
                 BlockPath(other);
@@ -200,7 +200,7 @@ public abstract class Entity {
     /// </summary>
     /// <param name="other"></param>
     private void BlockPath(Entity other) {
-        if (Core.SpriteForge.Dimension == GameDimension.TwoD) {
+        if (SpriteForge.Core.Dimension == GameDimension.TwoD) {
             // TODO: Implement 2D collision blocking logic
         }
         else {

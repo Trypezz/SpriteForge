@@ -1,6 +1,7 @@
 ﻿using SpriteForge.Config;
+using SpriteForge.Config.Core;
 
-namespace SpriteForge.Core;
+namespace SpriteForge;
 
 /// <summary>
 /// The SpriteForgeInitializer class serves as a builder for the SpriteForge class.
@@ -222,8 +223,8 @@ public class SpriteForgeInitializer {
     /// Creates a new instance of the SpriteForge class with the configured values.
     /// </summary>
     /// <returns>A new instance of the SpriteForge class</returns>
-    public SpriteForge Create() {
-        return new SpriteForge(
+    public Core Create() {
+        return new Core(
             _width,
             _height,
             _title,

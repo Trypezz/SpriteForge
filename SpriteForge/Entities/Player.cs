@@ -1,10 +1,10 @@
 ﻿using System.Numerics;
 using Raylib_cs;
 using SpriteForge.Config;
-using SpriteForge.Core;
-using SpriteForge.Entities.BaseType;
+using SpriteForge.Config.Core;
+using SpriteForge.Config.Entities.BaseType;
 
-namespace SpriteForge.Entities;
+namespace SpriteForge.Config.Entities;
 
 public class Player : Entity {
     private int _xp;
@@ -46,7 +46,7 @@ public class Player : Entity {
         // Player-specific update logic
         float dx = 0, dy = 0, dz = 0;
 
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             Vector3 forward = Vector3.Normalize(new Vector3(cam.Target.X - cam.Position.X, 0, cam.Target.Z - cam.Position.Z));
             Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
             Vector3 moveDir = Vector3.Zero;
@@ -113,7 +113,7 @@ public class Player : Entity {
         // Clamp player position to the world boundaries
         X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
         Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             Z = Math.Clamp(Z, 0, Configuration.WorldDepth - Width); // Only for 3D
         }
         

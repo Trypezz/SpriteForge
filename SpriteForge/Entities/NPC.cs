@@ -1,9 +1,9 @@
 ﻿using System.Numerics;
 using Raylib_cs;
-using SpriteForge.Core;
-using SpriteForge.Entities.BaseType;
+using SpriteForge.Config.Entities.BaseType;
+using SpriteForge.Config.Core;
 
-namespace SpriteForge.Entities;
+namespace SpriteForge.Config.Entities;
 
 public class NPC : Entity {
     public NPC(

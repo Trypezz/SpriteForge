@@ -1,4 +1,4 @@
-﻿namespace SpriteForge.Core;
+﻿namespace SpriteForge.Config.Core;
 
 public enum GameDimension {
     TwoD, // 2D Game

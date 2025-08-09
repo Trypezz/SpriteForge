@@ -64,21 +64,31 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
    2. [Custom Entities](#custom-entities)
 
 ---
-## Note For Me (Creator)
-#### ⚠️ IMPORTANT: I need to look up how to add custom packages!!!
-
----
 
 # Getting Started
+If you're using Jetbrains Rider do this:
 
-To see if SpriteForge is working, you can put the following code into your `Main.cs` file:
+- > First get the `SpriteForge.dll`!
+- > Put it somewhere in your Project
+- > `Right-Click` on your `.csproj`
+- > Click `Add`
+- > Click `Reference...`
+- > Click `Add From...`
+- > Choose the `SpriteForge.dll`.
+- > DONE!
+  
+---
+
+### Check if SpriteForge is working
+We need to initialize the `Core`.
+Just think of it as asking the SpriteForge Core to do something for us. You can put the following code into your `Main.cs` file:
 
 ```csharp
 using SpriteForge.Core;
 
 public class Application {
     public static void Main() {
-        SpriteForge sf = new SpriteForgeInitializer()
+        Core sf = new SpriteForgeInitializer()
             .Create();
         
         sf.Run();
@@ -92,7 +102,7 @@ This will start a default SpriteForge environment in 2D. You can move the cam wi
 If you want to make a 3D game just set it in the `SpriteForgeInitializer`, like this:
 
 ```csharp
-SpriteForge sf = new SpriteForgeInitializer()
+Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
     .Create();
 
@@ -109,7 +119,7 @@ If you think you might need to see further you can easily adjust the `Render Dis
 This is how you do it:
 
 ```csharp
-SpriteForge sf = new SpriteForgeInitializer()
+Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
     .SetRenderDistance(7500) // This means you can look 7500 World Units into the distance. 1 World Unit is 64 Pixels by Default.
     .SetWorldUnit(100) // With this you can change the Pixelvalue of 1 WorldUnit (With this example: 1 WorldUnit will be 100 Pixels)
@@ -121,7 +131,7 @@ sf.Run();
 If you want to change some things with the physics, there are options for that. Just experiment with them:
 
 ```csharp
-SpriteForge sf = new SpriteForgeInitializer()
+Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
     .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 5 is the Default.
     .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels)

@@ -1,7 +1,7 @@
 ﻿using Raylib_cs;
 using SpriteForge.Config;
 
-namespace SpriteForge.Utils;
+namespace SpriteForge.Config.Utils;
 
 /// <summary>
 /// Utility class for common helper methods used throughout SpriteForge.

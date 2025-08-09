@@ -1,4 +1,4 @@
-﻿using SpriteForge.Core;
+﻿using SpriteForge.Config.Core;
 
 namespace SpriteForge.Config;
 

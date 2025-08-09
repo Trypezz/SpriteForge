@@ -1,18 +1,19 @@
 ﻿using System.Numerics;
 using Raylib_cs;
 using SpriteForge.Config;
-using SpriteForge.Entities;
-using SpriteForge.Entities.BaseType;
-using SpriteForge.Utils;
+using SpriteForge.Config.Core;
+using SpriteForge.Config.Entities;
+using SpriteForge.Config.Entities.BaseType;
+using SpriteForge.Config.Utils;
 
-namespace SpriteForge.Core;
+namespace SpriteForge;
 
 /// <summary>
 /// The SpriteForge class serves as the main class for initializing and managing a window.
 /// It provides functions for configuring window parameters, FPS display, and low-level logs.
 /// All values are provided by the SpriteForgeInitializer
 /// </summary>
-public class SpriteForge {
+public class Core {
     private int _height;
     private int _width;
     private readonly string _title;
@@ -54,7 +55,7 @@ public class SpriteForge {
     /// <summary>
     /// Initialize a SpriteForge-Window with custom values.
     /// </summary>
-    public SpriteForge(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
+    public Core(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
         int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen, int worldUnit,
         double gravity, double jumpForce) {
         _targetFps = targetFps;

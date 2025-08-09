@@ -1,7 +1,8 @@
 ﻿using System.Numerics;
 using Raylib_cs;
+using SpriteForge.Config.Core;
 
-namespace SpriteForge.Entities.BaseType;
+namespace SpriteForge.Config.Entities.BaseType;
 
 /// <summary>
 /// This is a fallback Entity Class. It is used when the requested Entity type is not registered.
@@ -30,7 +31,7 @@ public class DefaultEntity : Entity {
 
     public override void Render() {
         // Render a placeholder for unregistered entities
-        if (Core.SpriteForge.Dimension == Core.GameDimension.ThreeD) {
+        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             Raylib.DrawCube(
                 new Vector3(X + Width / 2f, Y + Height / 2f, Z + Width / 2f),
                 Width, Height, Width,

@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using SpriteForge.Config;
 
-namespace SpriteForge.Entities.BaseType;
+namespace SpriteForge.Config.Entities.BaseType;
 
 /// <summary>
 /// The EntityCreator class serves as a builder for creating entities in the SpriteForge framework.
@@ -15,7 +15,7 @@ public class EntityCreator {
     private int _maxHp = 1;
     private bool _isCollidable = true;
     private bool _isControllable = false;
-    private int _width = 1 * Core.SpriteForge.WorldUnit, _height = 1 * Core.SpriteForge.WorldUnit;
+    private int _width = 1 * SpriteForge.Core.WorldUnit, _height = 1 * SpriteForge.Core.WorldUnit;
     private int _x = 0, _y = 0;
     private int _z = 0; // Z is only used for 3D entities, not for 2D
     private double _mass = 1;
@@ -130,8 +130,8 @@ public class EntityCreator {
     /// </example>
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetSize(int width, int height) {
-        _width = width * Core.SpriteForge.WorldUnit;
-        _height = height * Core.SpriteForge.WorldUnit;
+        _width = width * SpriteForge.Core.WorldUnit;
+        _height = height * SpriteForge.Core.WorldUnit;
         return this;
     }
     
