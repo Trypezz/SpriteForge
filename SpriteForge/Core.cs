@@ -2,8 +2,8 @@
 using Raylib_cs;
 using SpriteForge.Config;
 using SpriteForge.Config.Core;
-using SpriteForge.Config.Entities;
-using SpriteForge.Config.Entities.BaseType;
+using SpriteForge.Entities;
+using SpriteForge.Entities.BaseType;
 using SpriteForge.Config.Utils;
 
 namespace SpriteForge;
@@ -192,6 +192,12 @@ public class Core {
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
     private void Update(float deltaTime, Camera3D cam) {
+        if (Configuration.EnableDebugMode) {
+            if (Raylib.IsKeyPressed(KeyboardKey.G)) {
+                EnableGravity = !EnableGravity;
+                Console.WriteLine($"[SpriteForge] Gravity: {EnableGravity}");
+            }
+        }
         UpdateCamera(deltaTime);
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime, cam);

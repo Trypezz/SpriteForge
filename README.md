@@ -66,9 +66,9 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
 ---
 
 # Getting Started
-If you're using Jetbrains Rider do this:
+If you're using `Jetbrains Rider IDE` do this:
 
-- First get the `SpriteForge.nupkg`!
+- First get the `SpriteForge.nupkg` [here](https://github.com/Trypezz/SpriteForge/releases)!
 - Create a new folder in your Project called `packages`
 - Move `SpriteForge.nupkg` into the `packages` folder
 - Back in your IDE `Right-Click` on your solution
@@ -83,7 +83,7 @@ If you're using Jetbrains Rider do this:
     ```
 #### ⚠️ IMPORTANT: Do not forget to change the path to your `packages`-Folder you've created before! Do not forget that this is a global configuration file! Every other project that uses `NuGet` can use these folders to get packages!
 
-- Now, open the Terminal with `Alt + F12` or by clicking the Terminal-Icon on the left.
+- Now, open the Terminal with `Alt + F12` or by clicking the Terminal-Icon on the bottom-left.
 - Move into the folder where your `.csproj`-File is in with:
   ```bash
   cd folder/with/.csproj
@@ -118,7 +118,7 @@ public class Application {
 This will start a default SpriteForge environment in 2D. You can move the cam with `W A S D`. If you use the `Mouse Wheel` you can zoom in and out.
 
 # 2D and 3D
-If you want to make a 3D game just set it in the `SpriteForgeInitializer`, like this:
+If you want to make a 3D game just tell the `Core` to do that, like this:
 
 ```csharp
 Core sf = new SpriteForgeInitializer()
@@ -127,15 +127,16 @@ Core sf = new SpriteForgeInitializer()
 
 sf.Run();
 ```
-
-#### ⚠️ IMPORTANT: If you want to have back the default values than just remove this option in the Creators!
+#### ⚠️ IMPORTANT: Remember that the Z and Y axis are swapped in 3D. Y-axis is height (up and down) and Z-axis is depth (forwards and backwards)
 
 Now SpriteForge will initialize a 3D environment for you. You can move the camera just like in the 2D environment and rotate your view by holding the `Right Mouse Button` and moving the mouse.
 If no player entity is present the camera is free and rotates around itself instead of around a fixed point. Use the `Mouse Wheel` to zoom in and out.
 
+#### ⚠️ IMPORTANT: If you want to have back the default values than just remove the options you want to revert in your Creators!
+
 ## Render Distance
 If you think you might need to see further you can easily adjust the `Render Distance`. Be aware that this could lead to performance issues.
-This is how you do it:
+Tell the `Core` to increase (or decrease) your `Render Distance` like this:
 
 ```csharp
 Core sf = new SpriteForgeInitializer()
@@ -147,17 +148,17 @@ Core sf = new SpriteForgeInitializer()
 sf.Run();
 ```
 
-If you want to change some things with the physics, there are options for that. Just experiment with them:
+If you want make moon gravity or something else, tell the `Core` to increase (or decrease) the gravity:
 
 ```csharp
 Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
     .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 5 is the Default.
-    .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels)
     .Create();
 
 sf.Run();
 ```
+#### ⚠️ IMPORTANT: If you set this value higher that 10 you maybe not be able to jump at all!
 
 # Entity System
 SpriteForge uses an Entity System as a base for any Object. For example the Player. SpriteForge provides an `EntityCreator` that can be used to build a base Entity.
@@ -167,10 +168,11 @@ Here is how you use it:
 Entity player = new EntityCreator()
     .SetName("Hero")
     .SetMaxHp(100)
-    .SetPosition(250, 250) // if you are in a 3D environment use SetPosition(x, y, z);
+    .SetPosition(Configuration.WorldCenterX, 0, Configuration.WorldCenterZ) // if you are in a "D environment use SetPosition(x, z);
     .SetControllable(true) // this is to be able to control this entity
     .SetCollidable(true) // For Collision Detection
     .SetMass(100) // For "weight" so the physics work properly (Default: 1)
+    .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels) 700 is the Default!
     .Create<Player>(); // Here you can specify what type of entity you want to create
 ```
 
@@ -194,7 +196,7 @@ sf.AddEntities(player, npc1, npc2...); // etc
 ```
 
 Now you should see the Player and you can control it. The cam is fixed to the player. You can use `Spacebar` to Jump.
-If you are in DebugMode you can hold `Spacebar` to fly upwards with your entity and `Left Shift` to move downwards. Pressing `Spacebar` twice and fast you'll fall to the ground. 
+If you are in DebugMode you can press `G` to toggle gravity. Holding `Spacebar` makes you fly upwards with your entity and `Left Shift` to move downwards if gravity is disabled. 
 
 ## Custom Entities
 So I guess you want to create your own Entities. Maybe an NPC. So let's do that its quite simple.

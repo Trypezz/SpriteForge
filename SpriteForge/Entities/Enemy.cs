@@ -1,6 +1,6 @@
-﻿using SpriteForge.Config.Entities.BaseType;
+﻿using SpriteForge.Entities.BaseType;
 
-namespace SpriteForge.Config.Entities;
+namespace SpriteForge.Entities;
 
 public class Enemy(
     string name,

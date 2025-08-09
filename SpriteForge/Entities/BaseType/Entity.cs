@@ -3,10 +3,10 @@ using Raylib_cs;
 using SpriteForge.Config;
 using SpriteForge.Config.Core;
 
-namespace SpriteForge.Config.Entities.BaseType;
+namespace SpriteForge.Entities.BaseType;
 
 /// <summary>
-/// This is an abstract Entity Class. It is used to update and render Objects as Entites.
+/// This is an abstract Entity Class. It is used to update and render Objects as Entities.
 /// </summary>
 public abstract class Entity {
     // Entity properties
@@ -92,7 +92,7 @@ public abstract class Entity {
     /// <param name="deltaTime"></param>
     public virtual void Update(float deltaTime, Camera3D cam) {
         // Default update logic, can be overridden by derived classes
-        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
+        if (Core.Dimension == GameDimension.ThreeD) {
             HandleGravity(deltaTime);
         }
     }
@@ -103,7 +103,7 @@ public abstract class Entity {
     /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
-        if (SpriteForge.Core.Dimension == Core.GameDimension.ThreeD) {
+        if (Core.Dimension == GameDimension.ThreeD) {
             Vector3 center = new Vector3(
                 _x + _width / 2f,
                 _y + _height / 2f,
@@ -121,7 +121,7 @@ public abstract class Entity {
             }
         }
         
-        if (Configuration.EnableDebugMode && SpriteForge.Core.Dimension == GameDimension.TwoD) {
+        if (Configuration.EnableDebugMode && Core.Dimension == GameDimension.TwoD) {
             Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 40, 10, Color.White);
         }
     }
@@ -133,7 +133,7 @@ public abstract class Entity {
     public virtual void RenderDebugInfos(Camera3D camera) {
         if (!Configuration.EnableDebugMode) return;
 
-        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
+        if (Core.Dimension == GameDimension.ThreeD) {
             Vector3 aboveEntity = new Vector3(
                 _x + _width / 2f,
                 _y + _height + 5,
@@ -149,8 +149,8 @@ public abstract class Entity {
 
             Raylib.DrawText(
                 $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64:F2}",
-                (int)screenPos.X - SpriteForge.Core.WorldUnit * 5,
-                (int)screenPos.Y - SpriteForge.Core.WorldUnit,
+                (int)screenPos.X - Core.WorldUnit * 5,
+                (int)screenPos.Y - Core.WorldUnit,
                 fontSize,
                 Color.White
             );
@@ -166,7 +166,7 @@ public abstract class Entity {
         if (!_isAlive || !_isCollidable || !other.IsCollidable || !other.IsAlive) return;
         
         // 2D Collision Detection
-        if (SpriteForge.Core.Dimension == GameDimension.TwoD) {
+        if (Core.Dimension == GameDimension.TwoD) {
             if (Raylib.GetCollisionRec(this.Hitbox, other.Hitbox).Width > 0) {
                 Console.WriteLine($"{_name} collided with {other.Name}");
                 BlockPath(other);
@@ -199,7 +199,7 @@ public abstract class Entity {
     /// </summary>
     /// <param name="other"></param>
     private void BlockPath(Entity other) {
-        if (SpriteForge.Core.Dimension == GameDimension.TwoD) {
+        if (Core.Dimension == GameDimension.TwoD) {
             // TODO: Implement 2D collision blocking logic
         }
         else {
@@ -212,12 +212,12 @@ public abstract class Entity {
     /// </summary>
     /// <param name="deltaTime"></param>
     private void HandleGravity(float deltaTime) {
-        double gravityMult = 0; // Reset gravity multiplier for every update
+        double gravityMult = 1; // Reset gravity multiplier for every update
         if (!IsOnGround()) {
-            gravityMult = (Configuration.GravityG + Mass) * SpriteForge.Core.Gravity; // Increase gravity multiplier when in air
+            gravityMult = (Configuration.GravityG + Mass) * Core.Gravity; // Increase gravity multiplier when in air
         }
         
-        if (SpriteForge.Core.EnableGravity) {
+        if (Core.EnableGravity) {
             VerticalVelocity -= gravityMult * deltaTime;
             Y += (int)(VerticalVelocity * deltaTime); // Apply vertical movement
         }

@@ -2,9 +2,9 @@
 using Raylib_cs;
 using SpriteForge.Config;
 using SpriteForge.Config.Core;
-using SpriteForge.Config.Entities.BaseType;
+using SpriteForge.Entities.BaseType;
 
-namespace SpriteForge.Config.Entities;
+namespace SpriteForge.Entities;
 
 public class Player : Entity {
     private int _xp;
@@ -15,9 +15,6 @@ public class Player : Entity {
     
     // Physics properties
     private bool _isFlying = false;
-    private float _lastSpacePressTime = 0f;
-    private int _spacePressCount = 0;
-    private const float DoublePressThreshold = 0.3f; // Time in seconds to consider a double press
     
     public Player(
         string name,
@@ -47,7 +44,11 @@ public class Player : Entity {
         // Player-specific update logic
         float dx = 0, dy = 0;
 
-        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
+        if (Core.Dimension == GameDimension.ThreeD) {
+            if (Core.EnableGravity == false) {
+                _isFlying = true;
+            }
+            
             Vector3 forward = Vector3.Normalize(new Vector3(cam.Target.X - cam.Position.X, 0, cam.Target.Z - cam.Position.Z));
             Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
             Vector3 moveDir = Vector3.Zero;
@@ -58,22 +59,12 @@ public class Player : Entity {
             if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) moveDir += right;
             
             // Handle flying/jumping mode
-            if (Raylib.IsKeyPressed(KeyboardKey.Space)) {
-                if (IsOnGround() && !_isFlying) {
-                    HandleJump();
-                }
-                if (Configuration.EnableDebugMode) {
-                    HandleDoubleSpace();
-                }
-                
+            if (IsOnGround() && Raylib.IsKeyDown(KeyboardKey.Space)) {
+                HandleJump();
             }
             
             if (_isFlying) {
-                SpriteForge.Core.EnableGravity = false;
                 HandleFlying(deltaTime);
-            }
-            else {
-                SpriteForge.Core.EnableGravity = true;
             }
             
             // Remove Y movement from controls; let physics handle Y
@@ -115,25 +106,6 @@ public class Player : Entity {
         VerticalVelocity = JumpForce; // Apply jump force
     }
 
-    private void HandleDoubleSpace() {
-        double currentTime = Raylib.GetTime();
-        if (currentTime - _lastSpacePressTime <= DoublePressThreshold) {
-            _spacePressCount++;
-        }
-        else {
-            _spacePressCount = 1; // Reset count if time exceeded
-        }
-
-        _lastSpacePressTime = (float)currentTime;
-
-        if (_spacePressCount == 2) {
-            _isFlying = !_isFlying; // Toggle flying mode on double space press
-            Console.WriteLine($"[SpriteForge] Player is flying: {_isFlying}");
-            _spacePressCount = 0; // Reset count after toggling
-            VerticalVelocity = 0; // Reset vertical velocity when toggling flying
-        }
-    }
-
     private void HandleFlying(float deltaTime) {
         if (Raylib.IsKeyDown(KeyboardKey.Space)) {
             Y += (int)(_movementSpeed * deltaTime); // Move up when flying
@@ -168,6 +140,10 @@ public class Player : Entity {
         _xp -= _maxXp; // Reset XP after leveling up
         _maxXp += 50; // Increase max XP for next level (example logic)
         Console.WriteLine($"{Name} leveled up to level {_level}!");
+    }
+
+    public bool IsFlying() {
+        return _isFlying;
     }
     
     public void AddGold(int amount) {

@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using SpriteForge.Config;
 
-namespace SpriteForge.Config.Entities.BaseType;
+namespace SpriteForge.Entities.BaseType;
 
 /// <summary>
 /// The EntityCreator class serves as a builder for creating entities in the SpriteForge framework.

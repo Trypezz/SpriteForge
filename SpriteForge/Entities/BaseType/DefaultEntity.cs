@@ -2,7 +2,7 @@
 using Raylib_cs;
 using SpriteForge.Config.Core;
 
-namespace SpriteForge.Config.Entities.BaseType;
+namespace SpriteForge.Entities.BaseType;
 
 /// <summary>
 /// This is a fallback Entity Class. It is used when the requested Entity type is not registered.
