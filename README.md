@@ -68,14 +68,33 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
 # Getting Started
 If you're using Jetbrains Rider do this:
 
-- > First get the `SpriteForge.dll`!
-- > Put it somewhere in your Project
-- > `Right-Click` on your `.csproj`
-- > Click `Add`
-- > Click `Reference...`
-- > Click `Add From...`
-- > Choose the `SpriteForge.dll`.
-- > DONE!
+- First get the `SpriteForge.nupkg`!
+- Create a new folder in your Project called `packages`
+- Move `SpriteForge.nupkg` into the `packages` folder
+- Back in your IDE `Right-Click` on your solution
+- Click on `Manage NuGet Packages`
+- In the new menu below, click on `Sources` then `double-click` your `NuGet.Config Path` should look like this:
+    ```bash
+  C:\Users\USERNAME\AppData\Roaming\NuGet\NuGet.Config 
+    ```
+- Now a new file should appear above the menu. Put the following line into the `packageSources` Section:
+    ```xml
+        <add key="repositoryPath" value="C:Path\to\your\packages\folder" />
+    ```
+#### ⚠️ IMPORTANT: Do not forget to change the path to your `packages`-Folder you've created before!
+
+- Now, open the Terminal with `Alt + F12` or by clicking the Terminal-Icon on the left.
+- Move into the folder where your `.csproj`-File is in with:
+  ```bash
+  cd folder/with/.csproj
+    ```
+#### ⚠️ IMPORTANT: Do not forget to change the path to your folder where your `.csproj`-File is in!
+
+- Then paste the following command like it is inside your Terminal:
+  ```bash
+  dotnet add package SpriteForge
+    ```
+- DONE!
   
 ---
 
