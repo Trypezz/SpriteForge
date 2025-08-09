@@ -116,6 +116,11 @@ public static class Configuration {
     /// <para>DO NOT TOUCH IT! Otherwise, the calculations are wrong!</para>
     /// </summary>
     public static int WorldCenterZ => WorldDepth / 2;
+
+    /// <summary>
+    /// This is to activate physics.
+    /// </summary>
+    public static bool EnableGravity = true;
     
     /// <summary>
     /// GravityG is the gravity constant for the game world. It's just Math. So if you know Math, you can change it. Otherwise, leave it as it is.
@@ -135,9 +140,9 @@ public static class Configuration {
     // 3D Stuff
     /// <summary>
     /// This is the world unit size for 3D games.
-    /// <para>Default is 64, which means 1 world unit equals 64 pixels.</para>
+    /// <para>Default is 50, which means 1 world unit equals 64 pixels.</para>
     /// </summary>
-    public static int WorldUnit { get; set; } = 64; // Default world unit size for 3D games
+    public static int WorldUnit { get; set; } = 50; // Default world unit size for 3D games
     
     /// <summary>
     /// This is the default game dimension for the SpriteForge Engine (2D).

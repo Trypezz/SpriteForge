@@ -20,8 +20,9 @@ public class DefaultEntity : Entity {
         int z,
         int width,
         int height,
+        double jumpforce,
         double mass)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
         // Initialize default entity properties if needed
     }
 

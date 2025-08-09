@@ -18,6 +18,7 @@ public class EntityCreator {
     private int _width = 1 * SpriteForge.Core.WorldUnit, _height = 1 * SpriteForge.Core.WorldUnit;
     private int _x = 0, _y = 0;
     private int _z = 0; // Z is only used for 3D entities, not for 2D
+    private double _jumpforce = Configuration.JumpForce;
     private double _mass = 1;
 
     private bool _hasCustomPos = false;
@@ -107,6 +108,11 @@ public class EntityCreator {
         _hasCustomPos = true;
         return this;
     }
+
+    public EntityCreator SetJumpForce(double jumpforce) {
+        _jumpforce = jumpforce;
+        return this;
+    }
     
     /// <summary>
     /// This sets the mass of the Entity for physics calculations. (Only used in 3D)
@@ -136,15 +142,15 @@ public class EntityCreator {
     }
     
     private Player BuildPlayer() {
-        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
+        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
     }
 
     private Enemy BuildEnemy() {
-        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
+        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
     }
     
     private DefaultEntity BuildDefaultEntity() {
-        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _mass);
+        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
     }
 
     /// <summary>
@@ -164,7 +170,7 @@ public class EntityCreator {
             typeof(string), typeof(int), typeof(int),
             typeof(bool), typeof(bool),
             typeof(int), typeof(int), typeof(int), typeof(int),
-            typeof(int), typeof(float)
+            typeof(int), typeof(double), typeof(double)
         ]);
 
         if (ctor == null) {
@@ -203,14 +209,14 @@ public class EntityCreator {
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
                 typeof(int), typeof(int), typeof(int), typeof(int),
-                typeof(int),typeof(float) 
+                typeof(int),typeof(double), typeof(double) 
             ]);
             
             if (ctor != null) {
                 return (Entity)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
-                    _x, _y, _z, _width, _height, _mass
+                    _x, _y, _z, _width, _height, _jumpforce, _mass
                 ]);
             }
         }
@@ -231,6 +237,7 @@ public class EntityCreator {
             _z,
             _width,
             _height,
+            _jumpforce,
             _mass
         );
     }

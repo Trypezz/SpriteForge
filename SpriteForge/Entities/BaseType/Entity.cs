@@ -68,7 +68,7 @@ public abstract class Entity {
     /// <summary>
     /// This is the Entity's Base Constructor. It initializes the Entity with basic properties such as name, health, position, size, and physics properties.
     /// </summary>
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height, double mass) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height, double jumpforce, double mass) {
         _name = name;
         this._hp = hp;
         this._maxHp = maxHp;
@@ -80,10 +80,9 @@ public abstract class Entity {
         _z = z; // Not used in 2D, but can be useful for 3D entities
         _width = width;
         _height = height;
-        _isOnGround = false; // Initialize ground state
         _verticalVelocity = 0; // Initialize vertical velocity
         _gravity = Configuration.GravityG; // Set gravity from configuration
-        _jumpForce = Configuration.JumpForce; // Set jump force from configuration
+        _jumpForce = jumpforce;
         _mass = mass; // Set mass for physics calculations
     }
 
@@ -144,13 +143,13 @@ public abstract class Entity {
 
             // Use a fixed font size and offset in pixels for readability
             int fontSize = 24;
-            if (IsOnGround) {
+            if (IsOnGround()) {
                 VerticalVelocity = 0; // Reset vertical velocity when on the ground
             }
 
             Raylib.DrawText(
-                $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64}",
-                (int)screenPos.X - SpriteForge.Core.WorldUnit * 4,
+                $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64:F2}",
+                (int)screenPos.X - SpriteForge.Core.WorldUnit * 5,
                 (int)screenPos.Y - SpriteForge.Core.WorldUnit,
                 fontSize,
                 Color.White
@@ -213,19 +212,24 @@ public abstract class Entity {
     /// </summary>
     /// <param name="deltaTime"></param>
     private void HandleGravity(float deltaTime) {
-        double gravityMult = 1; // Reset gravity multiplier for every update
-        if (!IsOnGround) {
-            gravityMult = (Configuration.GravityG + Mass) * Configuration.Gravity; // Increase gravity multiplier when in air
+        double gravityMult = 0; // Reset gravity multiplier for every update
+        if (!IsOnGround()) {
+            gravityMult = (Configuration.GravityG + Mass) * SpriteForge.Core.Gravity; // Increase gravity multiplier when in air
         }
-
-        VerticalVelocity -= gravityMult * deltaTime;
-        Y += (int)(VerticalVelocity * deltaTime); // Apply vertical movement
+        
+        if (SpriteForge.Core.EnableGravity) {
+            VerticalVelocity -= gravityMult * deltaTime;
+            Y += (int)(VerticalVelocity * deltaTime); // Apply vertical movement
+        }
 
         if (Y < 0) {
             Y = 0; // Prevent going below ground level
             VerticalVelocity = 0; // Reset vertical velocity when hitting the ground
-            IsOnGround = true; // Player is on the ground
         }
+    }
+
+    protected bool IsOnGround() {
+        return Y <= 0;
     }
     
     // Getters and Setters
@@ -270,11 +274,6 @@ public abstract class Entity {
     public bool IsControllable {
         get => _isControllable;
         set => _isControllable = value;
-    }
-    
-    public bool IsOnGround {
-        get => _isOnGround;
-        set => _isOnGround = value; // Used for jumping and gravity effects
     }
     
     public int X {

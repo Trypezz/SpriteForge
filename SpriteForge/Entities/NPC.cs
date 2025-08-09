@@ -17,8 +17,9 @@ public class NPC : Entity {
         int z,
         int width,
         int height,
-        float mass) :
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, mass) {
+        double jumpforce,
+        double mass) :
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
     }
     
     public override void Update(float deltaTime, Camera3D cam) {

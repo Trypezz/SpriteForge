@@ -140,7 +140,7 @@ This is how you do it:
 ```csharp
 Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
-    .SetRenderDistance(7500) // This means you can look 7500 World Units into the distance. 1 World Unit is 64 Pixels by Default.
+    .SetRenderDistance(7500) // This means you can look 7500 World Units into the distance. 1 World Unit is 50 Pixels by Default.
     .SetWorldUnit(100) // With this you can change the Pixelvalue of 1 WorldUnit (With this example: 1 WorldUnit will be 100 Pixels)
     .Create();
 

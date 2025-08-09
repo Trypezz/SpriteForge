@@ -36,9 +36,10 @@ public class Core {
     public static int WorldUnit;
     private Player? _player;
     
-    // Gravity and Physics related stuff
+    // Gravity and Physics related stuff. Do not be misguided by your IDE!
+    // It will say they are not used but they are used while the Engine is running!
+    public static bool EnableGravity;
     public static double Gravity;
-    public static double JumpForce;
     
     // Camera control fields for 3D
     private float _cameraYaw = 0f; // Horizontal rotation for 3D
@@ -57,7 +58,7 @@ public class Core {
     /// </summary>
     public Core(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
         int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen, int worldUnit,
-        double gravity, double jumpForce) {
+        double gravity, bool enableGravity) {
         _targetFps = targetFps;
         _showFps = showFps;
         _enableLowLevelLogs = enableLowLevelLogs;
@@ -83,8 +84,8 @@ public class Core {
         _fullscreen = fullscreen;
         
         // Physics related stuff
+        EnableGravity = enableGravity;
         Gravity = gravity;
-        JumpForce = jumpForce;
         
         InitSpriteForge();
     }
@@ -284,7 +285,10 @@ public class Core {
                 _cameraPitch = Math.Clamp(_cameraPitch, -89f, 89f); // Prevent camera from flipping
             }
             
-            Vector3 target = new Vector3(_player.X, _player.Y, _player.Z);
+            Vector3 target = new Vector3(
+                _player.X + _player.Width / 2f, // center of X
+                _player.Y + _player.Height / 2f, // center of Y
+                _player.Z + _player.Width / 2f); // center of Z
             float yawRad = MathF.PI / 180f * _cameraYaw;
             float pitchRad = MathF.PI / 180f * _cameraPitch;
             

@@ -24,8 +24,8 @@ public class SpriteForgeInitializer {
     private int _worldDepth = Configuration.WorldDepth;
     
     // gravity settings
+    private bool _enableGravity = Configuration.EnableGravity;
     private double _gravity = Configuration.Gravity;
-    private double _jumpForce = Configuration.JumpForce;
     
     // Render distance settings for 3D games
     private double _nearPlane = Configuration.NearPlane;
@@ -51,6 +51,16 @@ public class SpriteForgeInitializer {
         _worldUnit = worldUnit;
         return this;
     }
+
+    /// <summary>
+    /// This is the option to enable or disable gravity. (Default: true)
+    /// </summary>
+    /// <param name="enable"></param>
+    /// <returns></returns>
+    public SpriteForgeInitializer EnableGravity(bool enable) {
+        _enableGravity = enable;
+        return this;
+    }
     
     /// <summary>
     /// This sets the gravity value for the game world. Default is 5, which means 5 pixels per second.
@@ -61,19 +71,6 @@ public class SpriteForgeInitializer {
     ///<returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetGravity(double gravity) {
         _gravity = gravity;
-        return this;
-    }
-    
-    
-    /// <summary>
-    /// This sets the jump force for the game world. Default is 700, which means 700 pixels per second.
-    /// </summary>
-    /// <param name="jumpForce"></param>
-    /// <para>It's more like a base force than actual pixels.</para>
-    /// <para>Just experiment with it :D</para>
-    ///<returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetJumpForce(double jumpForce) {
-        _jumpForce = jumpForce;
         return this;
     }
     
@@ -241,7 +238,7 @@ public class SpriteForgeInitializer {
             _fullscreen,
             _worldUnit,
             _gravity,
-            _jumpForce
+            _enableGravity
             );
     }
 }
