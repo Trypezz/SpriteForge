@@ -12,14 +12,14 @@ public class NPC : Entity {
         int maxHp,
         bool isCollidable,
         bool isControllable,
-        int x,
-        int y,
-        int z,
+        double x,
+        double y,
+        double z,
         int width,
         int height,
         double jumpforce,
-        double mass) :
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
+        double weight) :
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, weight) {
     }
     
     public override void Update(float deltaTime, Camera3D cam) {

@@ -15,9 +15,9 @@ public class EntityCreator {
     private int _maxHp = 1;
     private bool _isCollidable = true;
     private bool _isControllable = false;
-    private int _width = 1 * SpriteForge.Core.WorldUnit, _height = 1 * SpriteForge.Core.WorldUnit;
-    private int _x = 0, _y = 0;
-    private int _z = 0; // Z is only used for 3D entities, not for 2D
+    private int _width = 1, _height = 1;
+    private double _x = 0, _y = 0;
+    private double _z = 0; // Z is only used for 3D entities, not for 2D
     private double _jumpforce = Configuration.JumpForce;
     private double _mass = 1;
 
@@ -109,18 +109,24 @@ public class EntityCreator {
         return this;
     }
 
-    public EntityCreator SetJumpForce(double jumpforce) {
+    /// <summary>
+    /// This sets the jump force of the Entity. This is only used in 3D games.
+    /// Default is 2.0, which means the Entity can jump 2 units high.
+    /// </summary>
+    /// <param name="jumpforce"></param>
+    /// <returns></returns>
+    public EntityCreator SetJumpHeight(double jumpforce) {
         _jumpforce = jumpforce;
         return this;
     }
     
     /// <summary>
-    /// This sets the mass of the Entity for physics calculations. (Only used in 3D)
+    /// This sets the weight (in kg) of the Entity for physics calculations. (Only used in 3D)
     /// </summary>
-    /// <param name="mass"></param>
+    /// <param name="weight"></param>
     /// <returns></returns>
-    public EntityCreator SetMass(double mass) {
-        _mass = mass;
+    public EntityCreator SetWeight(double weight) {
+        _mass = weight;
         return this;
     }
 
@@ -136,8 +142,8 @@ public class EntityCreator {
     /// </example>
     /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetSize(int width, int height) {
-        _width = width * SpriteForge.Core.WorldUnit;
-        _height = height * SpriteForge.Core.WorldUnit;
+        _width = width;
+        _height = height;
         return this;
     }
     
@@ -169,7 +175,7 @@ public class EntityCreator {
         ConstructorInfo? ctor = typeof(T).GetConstructor([
             typeof(string), typeof(int), typeof(int),
             typeof(bool), typeof(bool),
-            typeof(int), typeof(int), typeof(int), typeof(int),
+            typeof(double), typeof(double), typeof(double), typeof(int),
             typeof(int), typeof(double), typeof(double)
         ]);
 
@@ -208,7 +214,7 @@ public class EntityCreator {
             ConstructorInfo? ctor = typeof(T).GetConstructor([
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
-                typeof(int), typeof(int), typeof(int), typeof(int),
+                typeof(double), typeof(double), typeof(double), typeof(int),
                 typeof(int),typeof(double), typeof(double) 
             ]);
             

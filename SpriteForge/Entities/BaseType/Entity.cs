@@ -19,9 +19,9 @@ public abstract class Entity {
     private Color _color = Color.White; // Default color for rendering, can be changed by derived classes
     
     // Position properties
-    private int _x;
-    private int _y;
-    private int _z = 0; // Only for 3D Rendering, not used in 2D
+    private double _x;
+    private double _y;
+    private double _z = 0; // Only for 3D Rendering, not used in 2D
     
     // gravity properties
     /// <summary>
@@ -37,7 +37,7 @@ public abstract class Entity {
     /// <summary>
     /// This is the jump force applied to the Entity when jumping. It is used to simulate jumping effects.
     /// </summary>
-    private double _jumpForce = 0f; // Force applied when jumping, can be adjusted for different effects
+    private double _jumpHeight = 0f; // Force applied when jumping, can be adjusted for different effects
     
     /// <summary>
     /// This is a simple ground check to determine if the Entity is on the ground. It is used to prevent jumping when not on the ground.
@@ -45,9 +45,9 @@ public abstract class Entity {
     private bool _isOnGround; // Simple ground check, can be improved with actual collision detection
     
     /// <summary>
-    /// This is the mass of the Entity. It is used for physics calculations, such as gravity and jumping.
+    /// This is the weight of the Entity. It is used for physics calculations, such as gravity and jumping.
     /// </summary>
-    private double _mass; // Mass of the entity, can be used for physics calculations
+    private double _weight; // weight of the entity, can be used for physics calculations
     
     // Hitbox properties
     /// <summary>
@@ -63,12 +63,12 @@ public abstract class Entity {
     /// <summary>
     /// This is the Entity's Hitbox. It is used to determine the collision area of the Entity in the game world.
     /// </summary>
-    private Rectangle Hitbox => new Rectangle(_x, _y, _width, _height);
+    private Rectangle Hitbox => new Rectangle((int)_x, (int)_y, _width, _height);
     
     /// <summary>
     /// This is the Entity's Base Constructor. It initializes the Entity with basic properties such as name, health, position, size, and physics properties.
     /// </summary>
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, int x, int y, int z, int width, int height, double jumpforce, double mass) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, double x, double y, double z, int width, int height, double jumpforce, double weight) {
         _name = name;
         this._hp = hp;
         this._maxHp = maxHp;
@@ -80,10 +80,10 @@ public abstract class Entity {
         _z = z; // Not used in 2D, but can be useful for 3D entities
         _width = width;
         _height = height;
-        _verticalVelocity = 0; // Initialize vertical velocity
-        _gravity = Configuration.GravityG; // Set gravity from configuration
-        _jumpForce = jumpforce;
-        _mass = mass; // Set mass for physics calculations
+        _verticalVelocity = -0.5; // Initialize vertical velocity
+        _gravity = Configuration.Gravity; // Set gravity from configuration
+        _jumpHeight = jumpforce;
+        _weight = weight; // Set mass for physics calculations
     }
 
     /// <summary>
@@ -105,9 +105,9 @@ public abstract class Entity {
         // Default render logic, can be overridden by derived classes
         if (Core.Dimension == GameDimension.ThreeD) {
             Vector3 center = new Vector3(
-                _x + _width / 2f,
-                _y + _height / 2f,
-                _z + _width / 2f
+                (float)(_x + _width / 2f),
+                (float)(_y + _height / 2f),
+                (float)(_z + _width / 2f)
             );
             Raylib.DrawCube(center, _width, _height, _width, _color);
             if (Configuration.EnableDebugMode) {
@@ -115,14 +115,14 @@ public abstract class Entity {
             }
         }
         else {
-            Raylib.DrawRectangle(_x, _y , _width, _height, _color);
+            Raylib.DrawRectangle((int)_x, (int)_y , _width, _height, _color);
             if (Configuration.EnableDebugMode) {
-                Raylib.DrawRectangleLines(X, Y, Width +1 , Height + 1, Color.Red);
+                Raylib.DrawRectangleLines((int)X, (int)Y, Width +1 , Height + 1, Color.Red);
             }
         }
         
         if (Configuration.EnableDebugMode && Core.Dimension == GameDimension.TwoD) {
-            Raylib.DrawText($"PosX: {X} / PosY: {Y}", X, Y - 40, 10, Color.White);
+            Raylib.DrawText($"PosX: {X} / PosY: {Y}", (int)X, (int)Y - 40, 10, Color.White);
         }
     }
     
@@ -135,9 +135,9 @@ public abstract class Entity {
 
         if (Core.Dimension == GameDimension.ThreeD) {
             Vector3 aboveEntity = new Vector3(
-                _x + _width / 2f,
-                _y + _height + 5,
-                _z
+                (float)(_x + _width / 2f),
+                (float)(_y + _height + 5),
+                (float)_z
                 );
             Vector2 screenPos = Raylib.GetWorldToScreen(aboveEntity, camera);
 
@@ -148,9 +148,9 @@ public abstract class Entity {
             }
 
             Raylib.DrawText(
-                $"PosX: {X} / PosY: {Y} / PosZ: {Z} / Speed: {VerticalVelocity / 64:F2}",
-                (int)screenPos.X - Core.WorldUnit * 5,
-                (int)screenPos.Y - Core.WorldUnit,
+                $"PosX: {X:F2} / PosY: {Y:F2} / PosZ: {Z:F2} / Speed: {VerticalVelocity:F2}",
+                (int)screenPos.X * 10,
+                (int)screenPos.Y,
                 fontSize,
                 Color.White
             );
@@ -177,10 +177,10 @@ public abstract class Entity {
             // For 3D, we use a more complex collision detection
             
             // Here we calculate the distance between the centers of the two entities
-            Vector3 thisCenter = new Vector3(_x + _width / 2f, _y + _height / 2f, _z + _width / 2f);
+            Vector3 thisCenter = new Vector3((float)_x + _width / 2f, (float)_y + _height / 2f, (float)_z + _width / 2f);
             
             // Assuming other entity has the same properties for simplicity
-            Vector3 otherCenter = new Vector3(other.X + other.Width / 2f, other.Y + other.Height / 2f, other.Z + other.Width / 2f);
+            Vector3 otherCenter = new Vector3((float)other.X + other.Width / 2f, (float)other.Y + other.Height / 2f, (float)other.Z + other.Width / 2f);
             
             // Calculate the distance between the two centers
             float distance = Vector3.Distance(thisCenter, otherCenter);
@@ -212,21 +212,40 @@ public abstract class Entity {
     /// </summary>
     /// <param name="deltaTime"></param>
     private void HandleGravity(float deltaTime) {
-        double gravityMult = 1; // Reset gravity multiplier for every update
-        if (!IsOnGround()) {
-            gravityMult = (Configuration.GravityG + Mass) * Core.Gravity; // Increase gravity multiplier when in air
-        }
-        
-        if (Core.EnableGravity) {
-            VerticalVelocity -= gravityMult * deltaTime;
-            Y += (int)(VerticalVelocity * deltaTime); // Apply vertical movement
+        if (!Core.EnableGravity) {
+            VerticalVelocity = 0;
+            return;
         }
 
+        if (IsOnGround()) {
+            VerticalVelocity = 0;
+            Y = 0;
+            return;
+        }
+
+        double gravity = Configuration.Gravity;
+        double luft = 1.2041;
+        
+        double airResistanceCoefficient = luft * 1.5 * 1;
+
+        double dragForce = (airResistanceCoefficient * VerticalVelocity * VerticalVelocity) / 2;
+
+        if (VerticalVelocity < 0) {
+            dragForce = -dragForce;
+        }
+
+        double acceleration = (_weight * gravity - dragForce) / _weight;
+
+        VerticalVelocity += acceleration * deltaTime;
+        Y -= VerticalVelocity * deltaTime;
+
         if (Y < 0) {
-            Y = 0; // Prevent going below ground level
-            VerticalVelocity = 0; // Reset vertical velocity when hitting the ground
+            Y = 0;
+            VerticalVelocity = 0;
         }
     }
+
+
 
     protected bool IsOnGround() {
         return Y <= 0;
@@ -239,8 +258,8 @@ public abstract class Entity {
     }
     
     public double Mass {
-        get => _mass;
-        set => _mass = value; // Used for physics calculations
+        get => _weight;
+        set => _weight = value; // Used for physics calculations
     }
     
     public string Name {
@@ -276,17 +295,17 @@ public abstract class Entity {
         set => _isControllable = value;
     }
     
-    public int X {
+    public double X {
         get => _x;
         set => _x = value;
     }
     
-    public int Y {
+    public double Y {
         get => _y;
         set => _y = value;
     }
     
-    public int Z {
+    public double Z {
         get => _z;
         set => _z = value; // Not used in 2D, but can be useful for 3D entities
     }
@@ -311,8 +330,8 @@ public abstract class Entity {
         set => _gravity = value; // Used for gravity effects
     }
 
-    public double JumpForce {
-        get => _jumpForce;
-        set => _jumpForce = value; // Used for jumping effects
+    public double JumpHeight {
+        get => _jumpHeight;
+        set => _jumpHeight = value; // Used for jumping effects
     }
 }

@@ -127,17 +127,12 @@ public static class Configuration {
     /// <summary>
     /// GravityG is the gravity constant for the game world. It's just Math. So if you know Math, you can change it. Otherwise, leave it as it is.
     /// </summary>
-    public static double GravityG { get; set; } = 627.84;
-    
-    /// <summary>
-    /// Gravity is the gravity constant for the game world. Basically, it is the force that pulls entities downwards in WorldUnits/s.
-    /// </summary>
-    public static double Gravity { get; set; } = 5;
+    public static double Gravity { get; set; } = 9.81; // Default gravity constant for the game world
     
     /// <summary>
     /// This is the default jump force for the game world. It is used to determine the force applied when an entity jumps.
     /// </summary>
-    public static double JumpForce { get; set; } = 700; // Default jump force for the game world
+    public static double JumpForce { get; set; } = 2; // Default jump force for the game world
     
     // 3D Stuff
     /// <summary>

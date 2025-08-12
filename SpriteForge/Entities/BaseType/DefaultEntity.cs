@@ -15,14 +15,14 @@ public class DefaultEntity : Entity {
         int maxHp,
         bool isCollidable,
         bool isControllable,
-        int x,
-        int y,
-        int z,
+        double x,
+        double y,
+        double z,
         int width,
         int height,
         double jumpforce,
-        double mass)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
+        double weight)
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, weight) {
         // Initialize default entity properties if needed
     }
 
@@ -34,22 +34,22 @@ public class DefaultEntity : Entity {
         // Render a placeholder for unregistered entities
         if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
             Raylib.DrawCube(
-                new Vector3(X + Width / 2f, Y + Height / 2f, Z + Width / 2f),
+                new Vector3((float)X + Width / 2f, (float)Y + Height / 2f, (float)Z + Width / 2f),
                 Width, Height, Width,
                 Color.Red
             );
             Raylib.DrawCubeWires(
-                new Vector3(X + Width / 2f, Y + Height / 2f, Z + Width / 2f),
+                new Vector3((float)X + Width / 2f, (float)Y + Height / 2f, (float)Z + Width / 2f),
                 Width + 1, Height + 1, Width + 1,
                 Color.Blue
             );
         } else {
             Raylib.DrawRectangle(
-                X, Y, Width, Height,
+                (int)X, (int)Y, Width, Height,
                 Color.Red
             );
             Raylib.DrawRectangleLines(
-                X, Y,
+                (int)X, (int)Y,
                 Width + 1,
                 Height + 1
                 , Color.Blue

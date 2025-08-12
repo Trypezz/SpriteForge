@@ -278,8 +278,8 @@ public class Core {
             // Cam zoom
             float wheel = Raylib.GetMouseWheelMove();
             if (wheel != 0) {
-                _cameraDistance -= wheel * 50f; // Adjust zoom speed as needed
-                _cameraDistance = Math.Clamp(_cameraDistance, 100f, 10000f); // Limit zoom distance
+                _cameraDistance -= wheel * 5f; // Adjust zoom speed as needed
+                _cameraDistance = Math.Clamp(_cameraDistance, 1f, 10000f); // Limit zoom distance
             }
             
             
@@ -292,9 +292,9 @@ public class Core {
             }
             
             Vector3 target = new Vector3(
-                _player.X + _player.Width / 2f, // center of X
-                _player.Y + _player.Height / 2f, // center of Y
-                _player.Z + _player.Width / 2f); // center of Z
+                (float)_player.X + _player.Width / 2f, // center of X
+                (float)_player.Y + _player.Height / 2f, // center of Y
+                (float)_player.Z + _player.Width / 2f); // center of Z
             float yawRad = MathF.PI / 180f * _cameraYaw;
             float pitchRad = MathF.PI / 180f * _cameraPitch;
             
@@ -308,7 +308,7 @@ public class Core {
             _camera3D.Position = target + offset;
         }
         else {
-            _camera2D.Target = new Vector2(_player.X + _player.Width / 2f, _player.Y + _player.Height / 2f);
+            _camera2D.Target = new Vector2((float)_player.X + _player.Width / 2f, (float)_player.Y + _player.Height / 2f);
         }
     }
 
@@ -462,14 +462,11 @@ public class Core {
     }
 
     private void DrawWorldGrid3D() {
-        int gridSlicesX = _worldWidth / WorldUnit;
-        int gridSlicesZ = _worldDepth / WorldUnit;
-        
         Color gridColor = Color.LightGray;
         
         // Draw vertical lines
-        for (int i = 0; i <= gridSlicesX; i++) {
-            float x = i * WorldUnit;
+        for (int i = 0; i <= _worldWidth; i++) {
+            float x = i;
             Raylib.DrawLine3D(
                 new Vector3(x, 0, 0),
                 new Vector3(x, 0, _worldDepth),
@@ -477,8 +474,8 @@ public class Core {
         }
         
         // Draw horizontal lines
-        for (int j = 0; j <= gridSlicesZ; j++) {
-            float z = j * WorldUnit;
+        for (int j = 0; j <= _worldHeight; j++) {
+            float z = j;
             Raylib.DrawLine3D(
                 new Vector3(0, 0, z),
                 new Vector3(_worldWidth, 0, z),

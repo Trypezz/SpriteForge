@@ -22,14 +22,14 @@ public class Player : Entity {
         int maxHp,
         bool isCollidable,
         bool isControllable,
-        int x,
-        int y,
-        int z,
+        double x,
+        double y,
+        double z,
         int width,
         int height,
         double jumpforce,
-        double mass)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
+        double weight)
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, weight) {
         InitPlayer();
     }
     
@@ -103,15 +103,16 @@ public class Player : Entity {
     }
 
     private void HandleJump() {
-        VerticalVelocity = JumpForce; // Apply jump force
+        double jumpForce = Math.Sqrt(2 * Configuration.Gravity * JumpHeight);
+        VerticalVelocity = -jumpForce; // Apply jump force
     }
 
     private void HandleFlying(float deltaTime) {
         if (Raylib.IsKeyDown(KeyboardKey.Space)) {
-            Y += (int)(_movementSpeed * deltaTime); // Move up when flying
+            Y += _movementSpeed * deltaTime; // Move up when flying
         }
         else if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) {
-            Y -= (int)(_movementSpeed * deltaTime); // Move down when flying
+            Y -= _movementSpeed * deltaTime; // Move down when flying
         }
     }
     
