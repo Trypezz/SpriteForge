@@ -72,8 +72,8 @@ public class Player : Entity {
                 moveDir = Vector3.Normalize(moveDir);
             }
 
-            X += (int)(moveDir.X * _movementSpeed * deltaTime);
-            Z += (int)(moveDir.Z * _movementSpeed * deltaTime);
+            X += moveDir.X * _movementSpeed * deltaTime;
+            Z += moveDir.Z * _movementSpeed * deltaTime;
             // Do not update Y here!
         }
         else {
@@ -83,8 +83,8 @@ public class Player : Entity {
             if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= _movementSpeed * deltaTime;
             if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += _movementSpeed * deltaTime;
 
-            X += (int)dx;
-            Y += (int)dy;
+            X += dx;
+            Y += dy;
         }
         
         // Clamp player position to the world boundaries

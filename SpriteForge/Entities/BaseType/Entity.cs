@@ -138,22 +138,13 @@ public abstract class Entity {
                 (float)(_x + _width / 2f),
                 (float)(_y + _height + 5),
                 (float)_z
-                );
+            );
             Vector2 screenPos = Raylib.GetWorldToScreen(aboveEntity, camera);
 
-            // Use a fixed font size and offset in pixels for readability
-            int fontSize = 24;
-            if (IsOnGround()) {
-                VerticalVelocity = 0; // Reset vertical velocity when on the ground
-            }
+            string text =
+                $"PosX: {X:F2} / PosY: {Y:F2} / PosZ: {Z:F2} / Speed: {VerticalVelocity:F2}";
 
-            Raylib.DrawText(
-                $"PosX: {X:F2} / PosY: {Y:F2} / PosZ: {Z:F2} / Speed: {VerticalVelocity:F2}",
-                (int)screenPos.X * 10,
-                (int)screenPos.Y,
-                fontSize,
-                Color.White
-            );
+            Raylib.DrawText(text, (int)screenPos.X, (int)screenPos.Y, 24, Color.White);
         }
     }
     
@@ -217,7 +208,7 @@ public abstract class Entity {
             return;
         }
 
-        if (IsOnGround()) {
+        if (IsOnGround() && VerticalVelocity >= 0) {
             VerticalVelocity = 0;
             Y = 0;
             return;
@@ -234,14 +225,14 @@ public abstract class Entity {
             dragForce = -dragForce;
         }
 
-        double acceleration = (_weight * gravity - dragForce) / _weight;
+        double acceleration = (-gravity - dragForce / _weight);
 
         VerticalVelocity += acceleration * deltaTime;
-        Y -= VerticalVelocity * deltaTime;
+        Y += VerticalVelocity * deltaTime;
 
-        if (Y < 0) {
+        if (Y <= 0) {
             Y = 0;
-            VerticalVelocity = 0;
+            if (VerticalVelocity < 0) VerticalVelocity = 0;
         }
     }
 

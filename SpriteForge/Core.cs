@@ -198,7 +198,6 @@ public class Core {
                 Console.WriteLine($"[SpriteForge] Gravity: {EnableGravity}");
             }
         }
-        UpdateCamera(deltaTime);
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime, cam);
         }
@@ -209,6 +208,7 @@ public class Core {
                 a.OnCollision(b);
             }
         }
+        UpdateCamera(deltaTime);
     }
     
     /// <summary>
