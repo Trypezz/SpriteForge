@@ -17,7 +17,6 @@ public class SpriteForgeInitializer {
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
     private GameDimension _dimension = Configuration.Dimension;
     private bool _vsync = Configuration.VSyncEnabled;
-    private int _worldUnit = Configuration.WorldUnit;
     
     private int _worldWidth = Configuration.WorldWidth;
     private int _worldHeight = Configuration.WorldHeight;
@@ -42,16 +41,6 @@ public class SpriteForgeInitializer {
         return this;
     }
     
-    /// <summary>
-    /// This sets the world unit size for 3D games. Default is 64, which means 1 world unit equals 64 pixels.
-    /// </summary>
-    /// <param name="worldUnit"></param>
-    /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetWorldUnit(int worldUnit) {
-        _worldUnit = worldUnit;
-        return this;
-    }
-
     /// <summary>
     /// This is the option to enable or disable gravity. (Default: true)
     /// </summary>
@@ -131,7 +120,7 @@ public class SpriteForgeInitializer {
     /// <summary>
     /// This is only used for 3D games and determines the rendering distance.
     /// </summary>
-    /// <param name="distance">Distance in WorldUnits (How far the camera can see)</param>
+    /// <param name="distance">Distance in pixels (how far the camera can see)</param>
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetRenderDistance(int distance) {
         _farPlane = distance;
@@ -237,7 +226,6 @@ public class SpriteForgeInitializer {
             _farPlane,
             _vsync,
             _fullscreen,
-            _worldUnit,
             _gravity,
             _enableGravity
             );
