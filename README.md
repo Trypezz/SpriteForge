@@ -141,8 +141,7 @@ Tell the `Core` to increase (or decrease) your `Render Distance` like this:
 ```csharp
 Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
-    .SetRenderDistance(7500) // This means you can look 7500 World Units into the distance. 1 World Unit is 50 Pixels by Default.
-    .SetWorldUnit(100) // With this you can change the Pixelvalue of 1 WorldUnit (With this example: 1 WorldUnit will be 100 Pixels)
+    .SetRenderDistance(7500) // This means you can look 7500 pixels into the distance.
     .Create();
 
 sf.Run();

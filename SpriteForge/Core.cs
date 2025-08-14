@@ -33,7 +33,6 @@ public class Core {
     private double _nearPlane;
     private double _farPlane;
     private bool _vsync;
-    public static int WorldUnit;
     private Player? _player;
     
     // Gravity and Physics related stuff. Do not be misguided by your IDE!
@@ -47,6 +46,7 @@ public class Core {
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 200f; // Distance from the player in 3D
     private const float _cameraMovementSpeed = 300f; // Manual camera movement speed in 3D
+    private const float _initialCameraHeight = 50f; // Default height for free camera
     
     public static GameDimension Dimension { get; private set; }
     
@@ -57,7 +57,7 @@ public class Core {
     /// Initialize a SpriteForge-Window with custom values.
     /// </summary>
     public Core(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs, GameDimension dimension,
-        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen, int worldUnit,
+        int worldWidth, int worldHeight, int worldDepth, double nearPlane, double farPlane, bool vsync, bool fullscreen,
         double gravity, bool enableGravity) {
         _targetFps = targetFps;
         _showFps = showFps;
@@ -73,8 +73,7 @@ public class Core {
         _worldHeight = worldHeight;
         _worldDepth = worldDepth;
         _nearPlane = nearPlane;
-        WorldUnit = worldUnit;
-        _farPlane = farPlane * WorldUnit;
+        _farPlane = farPlane;
 
         // Window related stuff
         _width = width;
@@ -169,13 +168,13 @@ public class Core {
 
         if (_dimension == GameDimension.ThreeD) {
             _camera3D = new Camera3D(
-                new Vector3(Configuration.WorldCenterX, WorldUnit, _cameraDistance),
-                new Vector3(0, 0, 0), 
-                Vector3.UnitY, 
-                65.0f, 
+                new Vector3(Configuration.WorldCenterX, _initialCameraHeight, _cameraDistance),
+                new Vector3(0, 0, 0),
+                Vector3.UnitY,
+                65.0f,
                 CameraProjection.Perspective);
             Rlgl.SetClipPlanes(_nearPlane, _farPlane);
-            
+
         }
         else {
             _camera2D = new Camera2D {
@@ -484,21 +483,15 @@ public class Core {
     }
 
     private void DrawWorldGrid2D() {
-        int gridSlicesX = _worldWidth / WorldUnit;
-        int gridSlicesY = _worldHeight / WorldUnit;
-        
         Color gridColor = Color.LightGray;
-        
+
         // Draw vertical lines
-        for (int i = 0; i <= gridSlicesX; i++) {
-            int x = i * WorldUnit;
+        for (int x = 0; x <= _worldWidth; x++) {
             Raylib.DrawLine(x, 0, x, _worldHeight, gridColor);
         }
-        
+
         // Draw horizontal lines
-        
-        for (int j = 0; j <= gridSlicesY; j++) {
-            int y = j * WorldUnit;
+        for (int y = 0; y <= _worldHeight; y++) {
             Raylib.DrawLine(0, y, _worldWidth, y, gridColor);
         }
     }

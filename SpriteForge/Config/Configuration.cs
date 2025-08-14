@@ -134,13 +134,6 @@ public static class Configuration {
     /// </summary>
     public static double JumpForce { get; set; } = 2; // Default jump force for the game world
     
-    // 3D Stuff
-    /// <summary>
-    /// This is the world unit size for 3D games.
-    /// <para>Default is 50, which means 1 world unit equals 64 pixels.</para>
-    /// </summary>
-    public static int WorldUnit { get; set; } = 50; // Default world unit size for 3D games
-    
     /// <summary>
     /// This is the default game dimension for the SpriteForge Engine (2D).
     /// </summary>
@@ -153,8 +146,8 @@ public static class Configuration {
     public static double NearPlane { get; set; } = 0.1; // Near plane for 3D games
     
     /// <summary>
-    /// This is the far plane for 3D games. (How far the camera can see) Default: 50
+    /// This is the far plane for 3D games. (How far the camera can see) Default: 2500 pixels
     /// <para>Remember: Higher render distance = worse performance</para>
     /// </summary>
-    public static int FarPlane { get; set; } = 50; // Far plane for 3D games
+    public static int FarPlane { get; set; } = 2500; // Far plane for 3D games in pixels
 }
