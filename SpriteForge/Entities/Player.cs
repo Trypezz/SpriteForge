@@ -11,7 +11,7 @@ public class Player : Entity {
     private int _maxXp;
     private int _level;
     private int _gold;
-    private float _movementSpeed = 200f; // Default movement speed
+    private float _movementSpeed = 5f; // Default movement speed
     
     // Physics properties
     private bool _isFlying = false;

@@ -44,8 +44,8 @@ public class Core {
     private float _cameraYaw = 0f; // Horizontal rotation for 3D
     private float _cameraPitch = 45f; // Vertical rotation for 3D
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
-    private float _cameraDistance = 200f; // Distance from the player in 3D
-    private const float _cameraMovementSpeed = 300f; // Manual camera movement speed in 3D
+    private float _cameraDistance = 10f; // Distance from the player in 3D
+    private const float _cameraMovementSpeed = 30f; // Manual camera movement speed in 3D
     private const float _initialCameraHeight = 50f; // Default height for free camera
     
     public static GameDimension Dimension { get; private set; }

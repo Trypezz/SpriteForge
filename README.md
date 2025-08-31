@@ -141,7 +141,7 @@ Tell the `Core` to increase (or decrease) your `Render Distance` like this:
 ```csharp
 Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
-    .SetRenderDistance(7500) // This means you can look 7500 pixels into the distance.
+    .SetRenderDistance(2500) // This means you can look 2500 pixels into the distance.
     .Create();
 
 sf.Run();

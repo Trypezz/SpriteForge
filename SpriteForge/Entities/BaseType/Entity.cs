@@ -40,11 +40,6 @@ public abstract class Entity {
     private double _jumpHeight = 0f; // Force applied when jumping, can be adjusted for different effects
     
     /// <summary>
-    /// This is a simple ground check to determine if the Entity is on the ground. It is used to prevent jumping when not on the ground.
-    /// </summary>
-    private bool _isOnGround; // Simple ground check, can be improved with actual collision detection
-    
-    /// <summary>
     /// This is the weight of the Entity. It is used for physics calculations, such as gravity and jumping.
     /// </summary>
     private double _weight; // weight of the entity, can be used for physics calculations
@@ -111,7 +106,7 @@ public abstract class Entity {
             );
             Raylib.DrawCube(center, _width, _height, _width, _color);
             if (Configuration.EnableDebugMode) {
-                Raylib.DrawCubeWires(center, _width + 1 , _height + 1, _width + 1, Color.Blue);
+                Raylib.DrawCubeWires(center, _width , _height, _width, Color.Blue);
             }
         }
         else {
@@ -133,6 +128,9 @@ public abstract class Entity {
     public virtual void RenderDebugInfos(Camera3D camera) {
         if (!Configuration.EnableDebugMode) return;
 
+        // Under construction
+        
+        /*
         if (Core.Dimension == GameDimension.ThreeD) {
             Vector3 aboveEntity = new Vector3(
                 (float)(_x + _width / 2f),
@@ -146,6 +144,7 @@ public abstract class Entity {
 
             Raylib.DrawText(text, (int)screenPos.X, (int)screenPos.Y, 24, Color.White);
         }
+        */
     }
     
     /// <summary>
