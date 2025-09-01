@@ -90,7 +90,7 @@ public class Player : Entity {
         // Clamp player position to the world boundaries
         X = Math.Clamp(X, 0, Configuration.WorldWidth - Width);
         Y = Math.Clamp(Y, 0, Configuration.WorldHeight - Height);
-        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
+        if (Core.Dimension == GameDimension.ThreeD) {
             Z = Math.Clamp(Z, 0, Configuration.WorldDepth - Width); // Only for 3D
         }
         

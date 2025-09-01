@@ -46,7 +46,7 @@ public class Core {
     private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 10f; // Distance from the player in 3D
     private const float _cameraMovementSpeed = 30f; // Manual camera movement speed in 3D
-    private const float _initialCameraHeight = 50f; // Default height for free camera
+    private const float _initialCameraHeight = 10f; // Default height for free camera
     
     public static GameDimension Dimension { get; private set; }
     
@@ -181,7 +181,7 @@ public class Core {
                 Offset = new Vector2(_width / 2f, _height / 2f),
                 Target = Vector2.Zero,
                 Rotation = 0,
-                Zoom = 1f
+                Zoom = 50f
             };
         }
     }
@@ -226,7 +226,7 @@ public class Core {
                 float yawRad = MathF.PI / 180f * _cameraYaw;
                 float pitchRad = MathF.PI / 180f * _cameraPitch;
 
-                Vector3 forward = new(
+                Vector3 forward = new Vector3(
                     MathF.Sin(yawRad) * MathF.Cos(pitchRad),
                     -MathF.Sin(pitchRad),
                     MathF.Cos(yawRad) * MathF.Cos(pitchRad)
@@ -360,7 +360,10 @@ public class Core {
         // Draw Overlays
         if (_dimension == GameDimension.ThreeD) {
             foreach (Entity entity in _entities) {
+                // Under construction
+                /*
                 entity?.RenderDebugInfos(_camera3D);
+                */
             }
         }
 
@@ -486,6 +489,7 @@ public class Core {
         Color gridColor = Color.LightGray;
 
         // Draw vertical lines
+        /*
         for (int x = 0; x <= _worldWidth; x++) {
             Raylib.DrawLine(x, 0, x, _worldHeight, gridColor);
         }
@@ -494,6 +498,7 @@ public class Core {
         for (int y = 0; y <= _worldHeight; y++) {
             Raylib.DrawLine(0, y, _worldWidth, y, gridColor);
         }
+        */
     }
     
     private void ShowEntityError() {

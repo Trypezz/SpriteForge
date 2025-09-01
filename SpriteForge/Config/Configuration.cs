@@ -146,8 +146,8 @@ public static class Configuration {
     public static double NearPlane { get; set; } = 0.1; // Near plane for 3D games
     
     /// <summary>
-    /// This is the far plane for 3D games. (How far the camera can see) Default: 2500 pixels
+    /// This is the far plane for 3D games. (How far the camera can see) Default: 40 pixels
     /// <para>Remember: Higher render distance = worse performance</para>
     /// </summary>
-    public static int FarPlane { get; set; } = 2500; // Far plane for 3D games in pixels
+    public static int FarPlane { get; set; } = 40; // Far plane for 3D games in pixels
 }
