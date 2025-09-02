@@ -1,30 +1,31 @@
 ﻿using System.Reflection;
 using SpriteForge.Config;
+using SpriteForge.Config.Core;
 
 namespace SpriteForge.Entities.BaseType;
 
 /// <summary>
-/// The EntityCreator class serves as a builder for creating entities in the SpriteForge framework.
+/// The EntityCreator class serves as a creator for creating entities in the SpriteForge framework.
 /// It allows for a fluid API to set various properties of the entity such as name, health points, position, size, and more.
-/// It has a generic Build method to create different types of entities, such as Player or Enemy.
-/// Use Build&lt;T&gt;(); to create an entity of type T, where T is a subclass of Entity.
+/// It has a generic Create method to create different types of entities, such as Player or Enemy.
+/// Use Create&lt;T&gt;(); to create an entity of type T, where T is a subclass of Entity.
 /// </summary>
 public class EntityCreator {
     private string _name = "Entity";
     private int _hp = 1;
     private int _maxHp = 1;
-    private bool _isCollidable = true;
-    private bool _isControllable = false;
+    private bool _isCollidable;
+    private bool _isControllable;
     private int _width = 1, _height = 1;
-    private double _x = 0, _y = 0;
-    private double _z = 0; // Z is only used for 3D entities, not for 2D
+    private double _x = Configuration.WorldCenterX;
+    // if 3D, start at y=0 (ground level), else center vertically
+    private double _y = Core.Dimension == GameDimension.ThreeD ? 0 : Configuration.WorldCenterY;
+    private double _z = Configuration.WorldCenterZ; // Z is only used for 3D entities, not for 2D
     private double _jumpforce = Configuration.JumpForce;
-    private double _mass = 1;
+    private double _weight = 50;
 
-    private bool _hasCustomPos = false;
-
-    private readonly Dictionary<Type, Func<Entity>> _builders;
-    private static readonly HashSet<Type> _registeredTypes = new();
+    private readonly Dictionary<Type, Func<Entity>> _creators;
+    private static readonly HashSet<Type> RegisteredTypes = [];
 
     /// <summary>
     /// Initiates a new instance of the EntityCreator class to create entities.
@@ -35,10 +36,10 @@ public class EntityCreator {
     /// </code>
     /// </example>
     public EntityCreator() {
-        _builders = new Dictionary<Type, Func<Entity>> {
-            {typeof(Player), BuildPlayer},
-            {typeof(Enemy), BuildEnemy},
-            {typeof(DefaultEntity), BuildDefaultEntity}
+        _creators = new Dictionary<Type, Func<Entity>> {
+            {typeof(Player), CreatePlayer},
+            {typeof(Enemy), CreateEnemy},
+            {typeof(DefaultEntity), CreateDefaultEntity}
         };
     }
 
@@ -69,6 +70,7 @@ public class EntityCreator {
     
     /// <summary>
     /// Sets whether the entity is collidable.
+    /// Default: false, which means the Entity can't collide with other Entities.
     /// </summary>
     /// <param name="collidable">This determines if the Entity is collidable.</param>
     /// <returns>The current instance of EntityCreator</returns>
@@ -76,6 +78,7 @@ public class EntityCreator {
     
     /// <summary>
     /// Sets whether the entity is controllable (e.g., player-controlled).
+    /// Default: false, which means the Entity is not controllable.
     /// </summary>
     /// <param name="controllable">This determines if the Entity is controllable. Mostly used for playable Entities.</param>
     /// <returns>The current instance of EntityCreator</returns>
@@ -83,6 +86,8 @@ public class EntityCreator {
 
     /// <summary>
     /// Sets the position of the entity in a 2D space.
+    /// Default is centered horizontally and vertically.
+    /// For 3D Entities, use SetPosition(x, y, z).
     /// </summary>
     /// <param name="x">This determines the X Position of the Entity.</param>
     /// <param name="y">This determines the Y Position of the Entity.</param>
@@ -90,22 +95,21 @@ public class EntityCreator {
     public EntityCreator SetPosition(int x, int y) {
         _x = x;
         _y = y;
-        _hasCustomPos = true;
         return this;
     }
     
     /// <summary>
     /// Sets the position of the entity in a 3D space.
+    /// Default is centered horizontally and at ground level (y=0).
     /// </summary>
     /// <param name="x">This determines the X Position of the Entity.</param>
     /// <param name="y">This determines the Y Position of the Entity.</param>
-    /// <param name="z">This determines the Y Position of the Entity.</param>
+    /// <param name="z">This determines the Z Position of the Entity.</param>
     /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetPosition(int x, int y, int z) {
+    public EntityCreator SetPosition(double x, double y, double z) {
         _x = x;
         _y = y;
         _z = z; // Z is only used for 3D entities
-        _hasCustomPos = true;
         return this;
     }
 
@@ -114,19 +118,20 @@ public class EntityCreator {
     /// Default is 2.0, which means the Entity can jump 2 units high.
     /// </summary>
     /// <param name="jumpforce"></param>
-    /// <returns></returns>
-    public EntityCreator SetJumpHeight(double jumpforce) {
+    /// <returns>The current instance of EntityCreator</returns>
+    public EntityCreator SetJumpForce(double jumpforce) {
         _jumpforce = jumpforce;
         return this;
     }
     
     /// <summary>
     /// This sets the weight (in kg) of the Entity for physics calculations. (Only used in 3D)
+    /// Default: 50 kg.
     /// </summary>
     /// <param name="weight"></param>
-    /// <returns></returns>
+    /// <returns>The current instance of EntityCreator</returns>
     public EntityCreator SetWeight(double weight) {
-        _mass = weight;
+        _weight = weight;
         return this;
     }
 
@@ -147,20 +152,33 @@ public class EntityCreator {
         return this;
     }
     
-    private Player BuildPlayer() {
-        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
-    }
-
-    private Enemy BuildEnemy() {
-        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
-    }
-    
-    private DefaultEntity BuildDefaultEntity() {
-        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _mass);
+    /// <summary>
+    /// Creates a new instance of the Player entity using the current configuration of the EntityCreator.
+    /// </summary>
+    /// <returns>A new Player entity with the configured properties.</returns>
+    private Player CreatePlayer() {
+        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
     }
 
     /// <summary>
-    /// Registers a custom entity type for use with the Build&lt;T&gt;() method.
+    /// Creates a new instance of the Enemy entity using the current configuration of the EntityCreator.
+    /// </summary>
+    /// <returns>A new Enemy entity with the configured properties.</returns>
+    private Enemy CreateEnemy() {
+        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
+    }
+    
+    /// <summary>
+    /// Creates a new instance of a Default entity using the current configuration of the EntityCreator.
+    /// Only used if no specific entity type is found.
+    /// </summary>
+    /// <returns>A new DefaultEntity with the configured properties.</returns>
+    private DefaultEntity CreateDefaultEntity() {
+        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
+    }
+
+    /// <summary>
+    /// Registers a custom entity type for use with the Create&lt;T&gt;() method.
     /// Your class must extend <see cref="Entity"/> and have a compatible constructor.
     /// </summary>
     /// <typeparam name="T">The custom entity type.</typeparam>
@@ -168,7 +186,7 @@ public class EntityCreator {
     /// <example>
     /// <code>
     /// EntityCreator.RegisterEntityType&lt;MyEntity&gt;();
-    /// MyEntity entity = new EntityCreator().SetName("Goblin").Build&lt;MyEntity&gt;();
+    /// MyEntity entity = new EntityCreator().SetName("Goblin").Create&lt;MyEntity&gt;();
     /// </code>
     /// </example>
     public static bool RegisterEntityType<T>() where T : Entity {
@@ -186,31 +204,27 @@ public class EntityCreator {
             return false;
         }
 
-        _registeredTypes.Add(typeof(T));
+        RegisteredTypes.Add(typeof(T));
         Console.WriteLine($"[SpriteForge] Registered entity type: {typeof(T).Name}");
         return true;
     }
 
     
     /// <summary>
-    /// This method builds an entity of type T.
-    /// So if you want to build a Player, you can call Build&lt;Player&gt;();
+    /// This method creates an entity of type T.
+    /// So if you want to create a Player, you can call Create&lt;Player&gt;();
     /// So type T is anything that this Creator Class provides. If you want to create a custom Entity, you have to register it first with RegisterEntityType&lt;T&gt;().
     /// </summary>
     /// <typeparam name="T">This determines the type of the Entity that should be created.</typeparam>
     /// <returns>It returns the desired Entity type</returns>
     /// <exception cref="EntityTypeNotFound">If this exception occurs, SpriteForge will return a default Entity. It is rendered in Red to identify the not registered Entity.</exception>
     public Entity Create<T>() where T : Entity {
-        if (!_hasCustomPos) {
-            _x = Configuration.WorldCenterX;
-            _y = 0;
+
+        if (_creators.TryGetValue(typeof(T), out var creator)) {
+            return creator();
         }
 
-        if (_builders.TryGetValue(typeof(T), out var builder)) {
-            return builder();
-        }
-
-        if (_registeredTypes.Contains(typeof(T))) {
+        if (RegisteredTypes.Contains(typeof(T))) {
             ConstructorInfo? ctor = typeof(T).GetConstructor([
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
@@ -222,14 +236,14 @@ public class EntityCreator {
                 return (Entity)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
-                    _x, _y, _z, _width, _height, _jumpforce, _mass
+                    _x, _y, _z, _width, _height, _jumpforce, _weight
                 ]);
             }
         }
         
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"[SpriteForge] EntityTypeNotFound:\nWARNING: No builder registered for entity type {typeof(T).Name}. Returning DefaultEntity.");
-        Console.WriteLine($"[SpriteForge] ToolTipp:\nSpriteForge doesn't know how to build '{typeof(T).Name}' yet.\nUse: EntityCreator.RegisterEntityType<{typeof(T).Name}>();");
+        Console.WriteLine($"[SpriteForge] EntityTypeNotFound:\nWARNING: No creator registered for entity type {typeof(T).Name}. Returning DefaultEntity.");
+        Console.WriteLine($"[SpriteForge] ToolTipp:\nSpriteForge doesn't know how to create '{typeof(T).Name}' yet.\nUse: EntityCreator.RegisterEntityType<{typeof(T).Name}>();");
         Console.ResetColor();
 
         return new DefaultEntity(
@@ -244,7 +258,7 @@ public class EntityCreator {
             _width,
             _height,
             _jumpforce,
-            _mass
+            _weight
         );
     }
 }

@@ -152,7 +152,7 @@ If you want make moon gravity or something else, tell the `Core` to increase (or
 ```csharp
 Core sf = new SpriteForgeInitializer()
     .RenderIn3D(true)
-    .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 5 is the Default.
+    .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 9.81 is the Default.
     .Create();
 
 sf.Run();
@@ -171,7 +171,7 @@ Entity player = new EntityCreator()
     .SetPosition(Configuration.WorldCenterX, 0, Configuration.WorldCenterZ) // if you are in a "2D environment use SetPosition(x, y);
     .SetControllable(true) // this is to be able to control this entity
     .SetCollidable(true) // For Collision Detection
-    .SetMass(100) // For "weight" so the physics work properly (Default: 1)
+    .SetMass(50) // For "weight" so the physics work properly (Default: 50)
     .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels) 700 is the Default!
     .Create<Player>(); // Here you can specify what type of entity you want to create
 ```
