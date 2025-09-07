@@ -73,7 +73,7 @@ public abstract class Entity {
             }
         }
         else {
-            Raylib.DrawRectangle((int)X, (int)Y , Width, Height, Color);
+            Raylib.DrawRectangleRec(new Rectangle((float)X, (float)Y, Width, Height), Color);
             if (Configuration.EnableDebugMode) {
                 Raylib.DrawRectangleLines((int)X, (int)Y, Width , Height, Color.Red);
             }

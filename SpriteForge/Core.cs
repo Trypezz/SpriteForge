@@ -167,9 +167,21 @@ public class Core {
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
         if (_dimension == GameDimension.ThreeD) {
+            Vector3 cameraPosition;
+            Vector3 cameraTarget;
+
+            if (_player != null) {
+                cameraTarget = GetPlayerCenter3D();
+                cameraPosition = cameraTarget + new Vector3(0f, _initialCameraHeight, _cameraDistance);
+
+            } else {
+                cameraTarget = Vector3.Zero;
+                cameraPosition = new Vector3(Configuration.WorldCenterX, _initialCameraHeight, _cameraDistance);
+            }
+
             _camera3D = new Camera3D(
-                new Vector3(Configuration.WorldCenterX, _initialCameraHeight, _cameraDistance),
-                new Vector3(0, 0, 0),
+                cameraPosition,
+                cameraTarget,
                 Vector3.UnitY,
                 65.0f,
                 CameraProjection.Perspective);
@@ -177,13 +189,34 @@ public class Core {
 
         }
         else {
+            Vector2 cameraOffset = new Vector2(_width * 0.5f, _height * 0.5f);
+            Vector2 cameraTarget;
+
+            cameraTarget = _player != null ? GetPlayerCenter2D() : Vector2.Zero;
+
             _camera2D = new Camera2D {
-                Offset = new Vector2(_width / 2f, _height / 2f),
-                Target = Vector2.Zero,
+                Offset = cameraOffset,
+                Target = cameraTarget,
                 Rotation = 0,
                 Zoom = 50f
             };
         }
+    }
+
+    private Vector3 GetPlayerCenter3D() {
+        float depth = _player.Width; // Is only a cube at the moment.
+        return new Vector3(
+            (float)_player.X + _player.Width * 0.5f,
+            (float)_player.Y + _player.Height * 0.5f,
+            (float)_player.Z + depth * 0.5f
+        );
+    }
+
+    private Vector2 GetPlayerCenter2D() {
+        return new Vector2(
+            (float)_player.X + _player.Width * 0.5f,
+            (float)_player.Y + _player.Height * 0.5f
+        );
     }
 
     /// <summary>
@@ -199,6 +232,15 @@ public class Core {
         }
         foreach (Entity entity in _entities.OfType<Entity>()) {
             entity.Update(deltaTime, cam);
+            if (entity is not Player) continue;
+            if (_dimension == GameDimension.ThreeD) {
+                Vector3 playerCenter = GetPlayerCenter3D();
+                _camera3D.Target = playerCenter;
+                _camera3D.Position = playerCenter + new Vector3(0f, _initialCameraHeight, _cameraDistance);
+            }
+            else {
+                _camera2D.Target = GetPlayerCenter2D();
+            }
         }
         for (int i = 0; i < _entities.Count; i++) {
             for (int j = i + 1; j < _entities.Count; j++) {
@@ -214,6 +256,7 @@ public class Core {
     /// Updates the Camera depending on the Player's position
     /// </summary>
     private void UpdateCamera(float deltaTime) {
+        float lerp = 10f; // Smoothness
         if (_player == null) {
             if (_dimension == GameDimension.ThreeD) {
                 if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
@@ -303,11 +346,16 @@ public class Core {
                 _cameraDistance * MathF.Cos(yawRad) * MathF.Cos(pitchRad)  // Z
             );
 
-            _camera3D.Target = target;
+            _camera3D.Target = Vector3.Lerp(_camera3D.Target, target, lerp * deltaTime);
             _camera3D.Position = target + offset;
         }
         else {
-            _camera2D.Target = new Vector2((float)_player.X + _player.Width / 2f, (float)_player.Y + _player.Height / 2f);
+            Vector2 target = new Vector2(
+                (float)_player.X + _player.Width / 2f,
+                (float)_player.Y + _player.Height / 2f
+            );
+
+            _camera2D.Target = Vector2.Lerp(_camera2D.Target, target, lerp * deltaTime);
         }
     }
 
@@ -489,7 +537,6 @@ public class Core {
         Color gridColor = Color.LightGray;
 
         // Draw vertical lines
-        /*
         for (int x = 0; x <= _worldWidth; x++) {
             Raylib.DrawLine(x, 0, x, _worldHeight, gridColor);
         }
@@ -498,7 +545,6 @@ public class Core {
         for (int y = 0; y <= _worldHeight; y++) {
             Raylib.DrawLine(0, y, _worldWidth, y, gridColor);
         }
-        */
     }
     
     private void ShowEntityError() {

@@ -11,7 +11,7 @@ public class Player : Entity {
     private int _maxXp;
     private int _level;
     private int _gold;
-    private float _movementSpeed = 5f; // Default movement speed
+    private float _movementSpeed = 15f; // Default movement speed
     
     // Physics properties
     private bool _isFlying = false;
@@ -78,13 +78,13 @@ public class Player : Entity {
         }
         else {
             // 2D movement logic
-            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= _movementSpeed * deltaTime;
-            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += _movementSpeed * deltaTime;
-            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= _movementSpeed * deltaTime;
-            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += _movementSpeed * deltaTime;
+            if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) dy -= _movementSpeed;
+            if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) dy += _movementSpeed;
+            if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) dx -= _movementSpeed;
+            if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) dx += _movementSpeed;
 
-            X += dx;
-            Y += dy;
+            X += dx * deltaTime;
+            Y += dy * deltaTime;
         }
         
         // Clamp player position to the world boundaries
