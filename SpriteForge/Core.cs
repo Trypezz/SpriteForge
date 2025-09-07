@@ -47,6 +47,10 @@ public class Core {
     private float _cameraDistance = 10f; // Distance from the player in 3D
     private const float _cameraMovementSpeed = 30f; // Manual camera movement speed in 3D
     private const float _initialCameraHeight = 10f; // Default height for free camera
+    private const float sharpness = 10f; // How smooth the cam moves.
+
+    private bool camera3DInitialized = false;
+    private bool camera2DInitialized = false;
     
     public static GameDimension Dimension { get; private set; }
     
@@ -202,7 +206,11 @@ public class Core {
             };
         }
     }
-
+    
+    /// <summary>
+    /// This returns the Players position in the World
+    /// </summary>
+    /// <returns>Vector3 with the Players position</returns>
     private Vector3 GetPlayerCenter3D() {
         float depth = _player.Width; // Is only a cube at the moment.
         return new Vector3(
@@ -212,6 +220,10 @@ public class Core {
         );
     }
 
+    /// <summary>
+    /// This returns the Players position in the World
+    /// </summary>
+    /// <returns>Vector2 with the Player position</returns>
     private Vector2 GetPlayerCenter2D() {
         return new Vector2(
             (float)_player.X + _player.Width * 0.5f,
@@ -224,6 +236,7 @@ public class Core {
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
     private void Update(float deltaTime, Camera3D cam) {
+        float framerateFix = 1f - MathF.Exp(-sharpness * deltaTime);
         if (Configuration.EnableDebugMode) {
             if (Raylib.IsKeyPressed(KeyboardKey.G)) {
                 EnableGravity = !EnableGravity;
@@ -234,12 +247,10 @@ public class Core {
             entity.Update(deltaTime, cam);
             if (entity is not Player) continue;
             if (_dimension == GameDimension.ThreeD) {
-                Vector3 playerCenter = GetPlayerCenter3D();
-                _camera3D.Target = playerCenter;
-                _camera3D.Position = playerCenter + new Vector3(0f, _initialCameraHeight, _cameraDistance);
+                HandleCam3D(framerateFix);
             }
             else {
-                _camera2D.Target = GetPlayerCenter2D();
+                HandleCam2D(framerateFix);
             }
         }
         for (int i = 0; i < _entities.Count; i++) {
@@ -251,12 +262,43 @@ public class Core {
         }
         UpdateCamera(deltaTime);
     }
+
+    /// <summary>
+    /// This handles the Camera for 3D Environments
+    /// </summary>
+    /// <param name="framerateFix"></param>
+    private void HandleCam3D(float framerateFix) {
+        Vector3 playerPosition = GetPlayerCenter3D();
+        if (!camera3DInitialized) {
+            _camera3D.Target = playerPosition;
+        }
+
+        _camera3D.Target = Vector3.Lerp(_camera3D.Target, playerPosition, framerateFix);
+        _camera3D.Position = playerPosition + new Vector3(0f, _initialCameraHeight, _cameraDistance);
+                
+        camera3DInitialized = true;
+    }
+
+    /// <summary>
+    /// This handles the Camera for 2D Environments
+    /// </summary>
+    /// <param name="framerateFix"></param>
+    private void HandleCam2D(float framerateFix) {
+        Vector2 playerPosition = GetPlayerCenter2D();
+        if (!camera2DInitialized) {
+            _camera2D.Target = playerPosition;
+        }
+                
+        _camera2D.Target = Vector2.Lerp(_camera2D.Target, playerPosition, framerateFix);
+                
+        camera2DInitialized = true;
+    }
     
     /// <summary>
     /// Updates the Camera depending on the Player's position
     /// </summary>
     private void UpdateCamera(float deltaTime) {
-        float lerp = 10f; // Smoothness
+        float framerateFix = 1f - MathF.Exp(-sharpness * deltaTime);
         if (_player == null) {
             if (_dimension == GameDimension.ThreeD) {
                 if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
@@ -346,8 +388,10 @@ public class Core {
                 _cameraDistance * MathF.Cos(yawRad) * MathF.Cos(pitchRad)  // Z
             );
 
-            _camera3D.Target = Vector3.Lerp(_camera3D.Target, target, lerp * deltaTime);
-            _camera3D.Position = target + offset;
+            Vector3 desiredPosition = target + offset;
+
+            _camera3D.Position = desiredPosition;
+            _camera3D.Target = Vector3.Lerp(_camera3D.Target, target, framerateFix);
         }
         else {
             Vector2 target = new Vector2(
@@ -355,7 +399,7 @@ public class Core {
                 (float)_player.Y + _player.Height / 2f
             );
 
-            _camera2D.Target = Vector2.Lerp(_camera2D.Target, target, lerp * deltaTime);
+            _camera2D.Target = Vector2.Lerp(_camera2D.Target, target, framerateFix);
         }
     }
 
