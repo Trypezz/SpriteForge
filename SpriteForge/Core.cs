@@ -19,7 +19,7 @@ public class Core {
     private readonly string _title;
     private int _targetFps;
     private bool _showFps;
-    private bool _fullscreen = false;
+    private readonly bool _fullscreen;
     // This is mostly for experienced users
     private bool _enableLowLevelLogs;
 
@@ -27,35 +27,35 @@ public class Core {
     private Camera2D _camera2D;
     private static Camera3D _camera3D;
     
-    private int _worldWidth;
-    private int _worldHeight;
-    private int _worldDepth;
-    private double _nearPlane;
-    private double _farPlane;
-    private bool _vsync;
+    private readonly int _worldWidth;
+    private readonly int _worldHeight;
+    private readonly int _worldDepth;
+    private readonly double _nearPlane;
+    private readonly double _farPlane;
+    private readonly bool _vsync;
     private Player? _player;
     
     // Gravity and Physics related stuff. Do not be misguided by your IDE!
-    // It will say they are not used but they are used while the Engine is running!
+    // It will say they are not used, but they are used while the Engine is running!
     public static bool EnableGravity;
     public static double Gravity;
     
     // Camera control fields for 3D
-    private float _cameraYaw = 0f; // Horizontal rotation for 3D
+    private float _cameraYaw; // Horizontal rotation for 3D
     private float _cameraPitch = 45f; // Vertical rotation for 3D
-    private const float _mouseSensitivity = 0.3f; // Sensitivity for mouse movement
+    private const float MouseSensitivity = 0.3f; // Sensitivity for mouse movement
     private float _cameraDistance = 10f; // Distance from the player in 3D
-    private const float _cameraMovementSpeed = 30f; // Manual camera movement speed in 3D
-    private const float _initialCameraHeight = 10f; // Default height for free camera
-    private const float sharpness = 10f; // How smooth the cam moves.
+    private const float CameraMovementSpeed = 30f; // Manual camera movement speed in 3D
+    private const float InitialCameraHeight = 10f; // Default height for free camera
+    private const float Sharpness = 10f; // How smooth the cam moves.
 
-    private bool camera3DInitialized = false;
-    private bool camera2DInitialized = false;
+    private bool _camera3DInitialized;
+    private bool _camera2DInitialized;
     
     public static GameDimension Dimension { get; private set; }
     
     // Game related stuff
-    private readonly List<Entity> _entities = new();
+    private readonly List<Entity> _entities = [];
 
     /// <summary>
     /// Initialize a SpriteForge-Window with custom values.
@@ -175,12 +175,12 @@ public class Core {
             Vector3 cameraTarget;
 
             if (_player != null) {
-                cameraTarget = GetPlayerCenter3D();
-                cameraPosition = cameraTarget + new Vector3(0f, _initialCameraHeight, _cameraDistance);
+                cameraTarget = Helper.Utility.GetEntityCenter3D(_player);
+                cameraPosition = cameraTarget + new Vector3(0f, InitialCameraHeight, _cameraDistance);
 
             } else {
                 cameraTarget = Vector3.Zero;
-                cameraPosition = new Vector3(Configuration.WorldCenterX, _initialCameraHeight, _cameraDistance);
+                cameraPosition = new Vector3(Configuration.WorldCenterX, InitialCameraHeight, _cameraDistance);
             }
 
             _camera3D = new Camera3D(
@@ -194,9 +194,7 @@ public class Core {
         }
         else {
             Vector2 cameraOffset = new Vector2(_width * 0.5f, _height * 0.5f);
-            Vector2 cameraTarget;
-
-            cameraTarget = _player != null ? GetPlayerCenter2D() : Vector2.Zero;
+            Vector2 cameraTarget = _player != null ? Helper.Utility.GetEntityCenter2D(_player) : Vector2.Zero;
 
             _camera2D = new Camera2D {
                 Offset = cameraOffset,
@@ -206,37 +204,14 @@ public class Core {
             };
         }
     }
-    
-    /// <summary>
-    /// This returns the Players position in the World
-    /// </summary>
-    /// <returns>Vector3 with the Players position</returns>
-    private Vector3 GetPlayerCenter3D() {
-        float depth = _player.Width; // Is only a cube at the moment.
-        return new Vector3(
-            (float)_player.X + _player.Width * 0.5f,
-            (float)_player.Y + _player.Height * 0.5f,
-            (float)_player.Z + depth * 0.5f
-        );
-    }
-
-    /// <summary>
-    /// This returns the Players position in the World
-    /// </summary>
-    /// <returns>Vector2 with the Player position</returns>
-    private Vector2 GetPlayerCenter2D() {
-        return new Vector2(
-            (float)_player.X + _player.Width * 0.5f,
-            (float)_player.Y + _player.Height * 0.5f
-        );
-    }
 
     /// <summary>
     /// Updates everything in every frame depending on the DeltaTime
     /// </summary>
     /// <param name="deltaTime">We need DeltaTime to not bound our Game to the FPS.</param>
+    /// <param name="cam">We need to take the 3D cam so it can rely on the Entity it's focussing.</param>
     private void Update(float deltaTime, Camera3D cam) {
-        float framerateFix = 1f - MathF.Exp(-sharpness * deltaTime);
+        float framerateFix = 1f - MathF.Exp(-Sharpness * deltaTime);
         if (Configuration.EnableDebugMode) {
             if (Raylib.IsKeyPressed(KeyboardKey.G)) {
                 EnableGravity = !EnableGravity;
@@ -268,43 +243,45 @@ public class Core {
     /// </summary>
     /// <param name="framerateFix"></param>
     private void HandleCam3D(float framerateFix) {
-        Vector3 playerPosition = GetPlayerCenter3D();
-        if (!camera3DInitialized) {
+        if (_player == null) return;
+        Vector3 playerPosition = Helper.Utility.GetEntityCenter3D(_player);
+        if (!_camera3DInitialized) {
             _camera3D.Target = playerPosition;
         }
 
         _camera3D.Target = Vector3.Lerp(_camera3D.Target, playerPosition, framerateFix);
-        _camera3D.Position = playerPosition + new Vector3(0f, _initialCameraHeight, _cameraDistance);
-                
-        camera3DInitialized = true;
+        _camera3D.Position = playerPosition + new Vector3(0f, InitialCameraHeight, _cameraDistance);
+
+        _camera3DInitialized = true;
     }
 
     /// <summary>
     /// This handles the Camera for 2D Environments
     /// </summary>
     /// <param name="framerateFix"></param>
-    private void HandleCam2D(float framerateFix) {
-        Vector2 playerPosition = GetPlayerCenter2D();
-        if (!camera2DInitialized) {
+    private void HandleCam2D(float framerateFix) { 
+        if (_player == null) return;
+        Vector2 playerPosition = Helper.Utility.GetEntityCenter2D(_player);
+        if (!_camera2DInitialized) {
             _camera2D.Target = playerPosition;
         }
                 
         _camera2D.Target = Vector2.Lerp(_camera2D.Target, playerPosition, framerateFix);
                 
-        camera2DInitialized = true;
+        _camera2DInitialized = true;
     }
     
     /// <summary>
     /// Updates the Camera depending on the Player's position
     /// </summary>
     private void UpdateCamera(float deltaTime) {
-        float framerateFix = 1f - MathF.Exp(-sharpness * deltaTime);
+        float framerateFix = 1f - MathF.Exp(-Sharpness * deltaTime);
         if (_player == null) {
             if (_dimension == GameDimension.ThreeD) {
                 if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
                     Vector2 delta = Raylib.GetMouseDelta();
-                    _cameraYaw -= delta.X * _mouseSensitivity;
-                    _cameraPitch += delta.Y * _mouseSensitivity;
+                    _cameraYaw -= delta.X * MouseSensitivity;
+                    _cameraPitch += delta.Y * MouseSensitivity;
                     _cameraPitch = Math.Clamp(_cameraPitch, -89f, 89f);
                 }
 
@@ -332,7 +309,7 @@ public class Core {
                 }
 
                 if (movement != Vector3.Zero) {
-                    movement = Vector3.Normalize(movement) * _cameraMovementSpeed * deltaTime;
+                    movement = Vector3.Normalize(movement) * CameraMovementSpeed * deltaTime;
                     _camera3D.Position += movement;
                 }
 
@@ -346,13 +323,12 @@ public class Core {
                 if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) movement.X += 1f;
                 if (movement.Length() > 1f) movement = Vector2.Normalize(movement);
 
-                _camera2D.Target += movement * _cameraMovementSpeed * deltaTime;
+                _camera2D.Target += movement * CameraMovementSpeed * deltaTime;
 
                 float wheel = Raylib.GetMouseWheelMove();
-                if (wheel != 0) {
-                    float zoom = _camera2D.Zoom + wheel * 0.1f;
-                    _camera2D.Zoom = Math.Clamp(zoom, 0.1f, 10f);
-                }
+                if (wheel == 0) return;
+                float zoom = _camera2D.Zoom + wheel * 0.1f;
+                _camera2D.Zoom = Math.Clamp(zoom, 0.1f, 10f);
             }
 
             return;
@@ -370,8 +346,8 @@ public class Core {
             // Cam Control
             if (Raylib.IsMouseButtonDown(MouseButton.Right)) {
                 Vector2 delta = Raylib.GetMouseDelta();
-                _cameraYaw -= delta.X * _mouseSensitivity;
-                _cameraPitch += delta.Y * _mouseSensitivity;
+                _cameraYaw -= delta.X * MouseSensitivity;
+                _cameraPitch += delta.Y * MouseSensitivity;
                 _cameraPitch = Math.Clamp(_cameraPitch, -89f, 89f); // Prevent camera from flipping
             }
             
@@ -415,8 +391,7 @@ public class Core {
             if (_player == null) {
                 Vector3 pos = _camera3D.Position;
                 string camPosText = $"Camera Pos: X={pos.X:F2}, Y={pos.Y:F2}, Z={pos.Z:F2}";
-                int textWidth = Raylib.MeasureText(camPosText, 20);
-                Raylib.DrawText(camPosText, _width - textWidth, 40, 20, Color.White);
+                Helper.Ui.DrawTextCenterTop(camPosText, 20, Color.White);
             }
             
             Raylib.BeginMode3D(_camera3D);
@@ -450,14 +425,14 @@ public class Core {
         }
 
         // Draw Overlays
+        /*
+         // Under construction
         if (_dimension == GameDimension.ThreeD) {
             foreach (Entity entity in _entities) {
-                // Under construction
-                /*
                 entity?.RenderDebugInfos(_camera3D);
-                */
             }
         }
+        */
 
         if (_showFps) {
             Raylib.DrawFPS((int)(_width * 0.02), (int)(_height * 0.02));
@@ -551,7 +526,7 @@ public class Core {
     /// Set if the fps should show inside the window
     /// </summary>
     /// <param name="showFps"></param>
-    public void ShowFPS(bool showFps) {
+    public void ShowFps(bool showFps) {
         this._showFps = showFps;
     }
 
@@ -594,7 +569,7 @@ public class Core {
     private void ShowEntityError() {
         const string message = "⚠ Missing Entity";
         const int fontSize = 20;
-        Helper.DrawCenteredText(message, fontSize, Color.Yellow);
+        Helper.Ui.DrawCenteredText(message, fontSize, Color.Yellow);
 
     }
 
