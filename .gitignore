@@ -29,3 +29,6 @@ packages/
 .DS_Store
 Thumbs.db
 /SpriteForge.sln
+
+# Demo Test
+/SpriteForge.Demo
