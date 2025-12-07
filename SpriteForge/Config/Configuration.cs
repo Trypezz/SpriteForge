@@ -1,6 +1,4 @@
-﻿using SpriteForge.Config.Core;
-
-namespace SpriteForge.Config;
+﻿namespace SpriteForge.Config;
 
 /// <summary>
 /// The Configuration class serves as a centralized configuration manager for the SpriteForge Engine.
@@ -14,13 +12,13 @@ public static class Configuration {
     /// This is the default Window Width for the SpriteForge Engine.
     /// </summary>
     /// <para>Can be changed via SpriteForgeInitializer!</para>
-    public static int WindowWidth { get; set; } = 800;
+    public static int WindowWidth { get; set; } = 1920;
     
     /// <summary>
     /// This is the default Window Height for the SpriteForge Engine.
     /// <para>Can be changed via SpriteForgeInitializer!</para>
     /// </summary>
-    public static int WindowHeight { get; set; } = 600;
+    public static int WindowHeight { get; set; } = 1080;
     
     /// <summary>
     /// This is the default Window Title for the SpriteForge Engine.
@@ -58,19 +56,13 @@ public static class Configuration {
     /// This is the default World-Width for the SpriteForge Engine.
     /// <para>Can't be changed via SpriteForgeInitializer!</para>
     /// </summary>
-    public static int WorldWidth { get; set; } = 2000;
+    public static int WorldWidth { get; set; } = 500;
     
     /// <summary>
     /// This is the default World-Height for the SpriteForge Engine.
     /// <para>Can't be changed via SpriteForgeInitializer!</para>
     /// </summary>
-    public static int WorldHeight { get; set; } = 2000;
-    
-    /// <summary>
-    /// This is the default World-Depth for the SpriteForge Engine.
-    /// <para>Can't be changed via SpriteForgeInitializer! And it's only used for 3D Games.</para>
-    /// </summary>
-    public static int WorldDepth { get; set; } = 2000; // Only used for 3D games
+    public static int WorldHeight { get; set; } = 500;
     
     
     /// <summary>
@@ -113,33 +105,7 @@ public static class Configuration {
     /// </summary>
     public static int WorldCenterY => WorldHeight / 2;
     
-    /// <summary>
-    /// This is the WorldCenterZ of a World in the SpriteForge Engine.
-    /// <para>DO NOT TOUCH IT! Otherwise, the calculations are wrong!</para>
-    /// </summary>
-    public static int WorldCenterZ => WorldDepth / 2;
-
-    /// <summary>
-    /// This is to activate physics.
-    /// </summary>
-    public static bool EnableGravity = true;
-    
-    /// <summary>
-    /// GravityG is the gravity constant for the game world. It's just Math. So if you know Math, you can change it. Otherwise, leave it as it is.
-    /// </summary>
-    public static double Gravity { get; set; } = 9.81; // Default gravity constant for the game world
-    
-    /// <summary>
-    /// This is the default jump force for the game world. It is used to determine the force applied when an entity jumps.
-    /// </summary>
-    public static double JumpForce { get; set; } = 2; // Default jump force for the game world
-    
-    /// <summary>
-    /// This is the default game dimension for the SpriteForge Engine (2D).
-    /// </summary>
-    public static GameDimension Dimension { get; set; } = GameDimension.TwoD; // Default game dimension is 2D
-    
-    // Camera settings
+    // Camera settings for future render stuff
     /// <summary>
     /// This is the near plane for 3D games. (How close the camera can be to objects)
     /// </summary>

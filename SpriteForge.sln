@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpriteForge", "SpriteForge\SpriteForge.csproj", "{3BCD14DE-28A1-4367-8058-08FC3D13DCA8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpriteForge.Demo", "SpriteForge.Demo\SpriteForge.Demo.csproj", "{3518C96D-1569-4C2B-8253-94AEC28C51C7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpriteForge.App", "SpriteForge.App\SpriteForge.App.csproj", "{84A6AB76-8BF6-4D76-95A1-05F67248836C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,5 +14,9 @@ Global
 		{3BCD14DE-28A1-4367-8058-08FC3D13DCA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3BCD14DE-28A1-4367-8058-08FC3D13DCA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3BCD14DE-28A1-4367-8058-08FC3D13DCA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{84A6AB76-8BF6-4D76-95A1-05F67248836C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84A6AB76-8BF6-4D76-95A1-05F67248836C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84A6AB76-8BF6-4D76-95A1-05F67248836C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84A6AB76-8BF6-4D76-95A1-05F67248836C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

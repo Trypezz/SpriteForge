@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 using SpriteForge.Config;
-using SpriteForge.Config.Core;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -18,11 +17,7 @@ public class EntityCreator {
     private bool _isControllable;
     private int _width = 1, _height = 1;
     private double _x = Configuration.WorldCenterX;
-    // if 3D, start at y=0 (ground level), else center vertically
-    private double _y = Core.Dimension == GameDimension.ThreeD ? 0 : Configuration.WorldCenterY;
-    private double _z = Configuration.WorldCenterZ; // Z is only used for 3D entities, not for 2D
-    private double _jumpforce = Configuration.JumpForce;
-    private double _weight = 50;
+    private double _y = Configuration.WorldCenterY;
 
     private readonly Dictionary<Type, Func<Entity>> _creators;
     private static readonly HashSet<Type> RegisteredTypes = [];
@@ -87,7 +82,6 @@ public class EntityCreator {
     /// <summary>
     /// Sets the position of the entity in a 2D space.
     /// Default is centered horizontally and vertically.
-    /// For 3D Entities, use SetPosition(x, y, z).
     /// </summary>
     /// <param name="x">This determines the X Position of the Entity.</param>
     /// <param name="y">This determines the Y Position of the Entity.</param>
@@ -95,43 +89,6 @@ public class EntityCreator {
     public EntityCreator SetPosition(int x, int y) {
         _x = x;
         _y = y;
-        return this;
-    }
-    
-    /// <summary>
-    /// Sets the position of the entity in a 3D space.
-    /// Default is centered horizontally and at ground level (y=0).
-    /// </summary>
-    /// <param name="x">This determines the X Position of the Entity.</param>
-    /// <param name="y">This determines the Y Position of the Entity.</param>
-    /// <param name="z">This determines the Z Position of the Entity.</param>
-    /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetPosition(double x, double y, double z) {
-        _x = x;
-        _y = y;
-        _z = z; // Z is only used for 3D entities
-        return this;
-    }
-
-    /// <summary>
-    /// This sets the jump force of the Entity. This is only used in 3D games.
-    /// Default is 2.0, which means the Entity can jump 2 units high.
-    /// </summary>
-    /// <param name="jumpforce"></param>
-    /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetJumpForce(double jumpforce) {
-        _jumpforce = jumpforce;
-        return this;
-    }
-    
-    /// <summary>
-    /// This sets the weight (in kg) of the Entity for physics calculations. (Only used in 3D)
-    /// Default: 50 kg.
-    /// </summary>
-    /// <param name="weight"></param>
-    /// <returns>The current instance of EntityCreator</returns>
-    public EntityCreator SetWeight(double weight) {
-        _weight = weight;
         return this;
     }
 
@@ -157,7 +114,7 @@ public class EntityCreator {
     /// </summary>
     /// <returns>A new Player entity with the configured properties.</returns>
     private Player CreatePlayer() {
-        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
+        return new Player(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
     }
 
     /// <summary>
@@ -165,7 +122,7 @@ public class EntityCreator {
     /// </summary>
     /// <returns>A new Enemy entity with the configured properties.</returns>
     private Enemy CreateEnemy() {
-        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
+        return new Enemy(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
     }
     
     /// <summary>
@@ -174,7 +131,7 @@ public class EntityCreator {
     /// </summary>
     /// <returns>A new DefaultEntity with the configured properties.</returns>
     private DefaultEntity CreateDefaultEntity() {
-        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _z, _width, _height, _jumpforce, _weight);
+        return new DefaultEntity(_name, _hp, _maxHp, _isCollidable, _isControllable, _x, _y, _width, _height);
     }
 
     /// <summary>
@@ -193,8 +150,8 @@ public class EntityCreator {
         ConstructorInfo? ctor = typeof(T).GetConstructor([
             typeof(string), typeof(int), typeof(int),
             typeof(bool), typeof(bool),
-            typeof(double), typeof(double), typeof(double), typeof(int),
-            typeof(int), typeof(double), typeof(double)
+            typeof(double), typeof(double),
+            typeof(double), typeof(double)
         ]);
 
         if (ctor == null) {
@@ -228,15 +185,15 @@ public class EntityCreator {
             ConstructorInfo? ctor = typeof(T).GetConstructor([
                 typeof(string), typeof(int), typeof(int),
                 typeof(bool), typeof(bool),
-                typeof(double), typeof(double), typeof(double), typeof(int),
-                typeof(int),typeof(double), typeof(double) 
+                typeof(double), typeof(double),
+                typeof(double), typeof(double)
             ]);
             
             if (ctor != null) {
                 return (Entity)ctor.Invoke([
                     _name, _hp, _maxHp,
                     _isCollidable, _isControllable,
-                    _x, _y, _z, _width, _height, _jumpforce, _weight
+                    _x, _y, _width, _height
                 ]);
             }
         }
@@ -254,11 +211,8 @@ public class EntityCreator {
             _isControllable,
             _x,
             _y,
-            _z,
             _width,
-            _height,
-            _jumpforce,
-            _weight
+            _height
         );
     }
 }

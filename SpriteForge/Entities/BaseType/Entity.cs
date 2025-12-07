@@ -1,7 +1,5 @@
-﻿using System.Numerics;
-using Raylib_cs;
+﻿using Raylib_cs;
 using SpriteForge.Config;
-using SpriteForge.Config.Core;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -26,33 +24,25 @@ public abstract class Entity {
     /// <summary>
     /// This is the Entity's Base Constructor. It initializes the Entity with basic properties such as name, health, position, size, and physics properties.
     /// </summary>
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, double x, double y, double z, int width, int height, double jumpforce, double weight) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, double x, double y, int width, int height) {
         Name = name;
         this._hp = hp;
         this.MaxHp = maxHp;
         IsAlive = hp > 0;
-        IsCollidable = isCollidable;
+        IsCollidable = isCollidable;  
         IsControllable = isControllable;
         X = x;
         Y = y;
-        Z = z; // Not used in 2D, but can be useful for 3D entities
         Width = width;
         Height = height;
-        VerticalVelocity = -0.5; // Initialize vertical velocity
-        Gravity = Configuration.Gravity; // Set gravity from configuration
-        JumpHeight = jumpforce;
-        Mass = weight; // Set mass for physics calculations
     }
 
     /// <summary>
     /// This is the Entity's base update loop to update specific things for every Entity.
     /// </summary>
     /// <param name="deltaTime"></param>
-    public virtual void Update(float deltaTime, Camera3D cam) {
+    public virtual void Update(float deltaTime) {
         // Default update logic, can be overridden by derived classes
-        if (Core.Dimension == GameDimension.ThreeD) {
-            HandleGravity(deltaTime);
-        }
     }
 
 
@@ -61,56 +51,10 @@ public abstract class Entity {
     /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
-        if (Core.Dimension == GameDimension.ThreeD) {
-            Vector3 center = new Vector3(
-                (float)(X + Width / 2f),
-                (float)(Y + Height / 2f),
-                (float)(Z + Width / 2f)
-            );
-            Raylib.DrawCube(center, Width, Height, Width, Color);
-            if (Configuration.EnableDebugMode) {
-                Raylib.DrawCubeWires(center, Width , Height, Width, Color.Blue);
-            }
+        Raylib.DrawRectangleRec(new Rectangle((float)X, (float)Y, Width, Height), Color);
+        if (Configuration.EnableDebugMode) {
+            Raylib.DrawRectangleLines((int)X, (int)Y, Width , Height, Color.Red);
         }
-        else {
-            Raylib.DrawRectangleRec(new Rectangle((float)X, (float)Y, Width, Height), Color);
-            if (Configuration.EnableDebugMode) {
-                Raylib.DrawRectangleLines((int)X, (int)Y, Width , Height, Color.Red);
-            }
-        }
-        
-        // Under construction
-        /*
-        if (Configuration.EnableDebugMode && Core.Dimension == GameDimension.TwoD) {
-            Raylib.DrawText($"PosX: {X} / PosY: {Y}", (int)X, (int)Y - 40, 10, Color.White);
-        }
-        */
-    }
-    
-    /// <summary>
-    /// Renders 2D overlay elements after the 3D scene was drawn.
-    /// </summary>
-    /// <param name="camera">Current 3D camera</param>
-    public virtual void RenderDebugInfos(Camera3D camera) {
-        if (!Configuration.EnableDebugMode) return;
-
-        // Under construction
-        
-        /*
-        if (Core.Dimension == GameDimension.ThreeD) {
-            Vector3 aboveEntity = new Vector3(
-                (float)(_x + _width / 2f),
-                (float)(_y + _height + 5),
-                (float)_z
-            );
-            Vector2 screenPos = Raylib.GetWorldToScreen(aboveEntity, camera);
-
-            string text =
-                $"PosX: {X:F2} / PosY: {Y:F2} / PosZ: {Z:F2} / Speed: {VerticalVelocity:F2}";
-
-            Raylib.DrawText(text, (int)screenPos.X, (int)screenPos.Y, 24, Color.White);
-        }
-        */
     }
     
     /// <summary>
@@ -122,32 +66,11 @@ public abstract class Entity {
         if (!IsAlive || !IsCollidable || !other.IsCollidable || !other.IsAlive) return;
         
         // 2D Collision Detection
-        if (Core.Dimension == GameDimension.TwoD) {
-            if (Raylib.GetCollisionRec(this.Hitbox, other.Hitbox).Width > 0) {
-                Console.WriteLine($"{Name} collided with {other.Name}");
-                BlockPath(other);
-            }
+        if (Raylib.GetCollisionRec(this.Hitbox, other.Hitbox).Width > 0) {
+            Console.WriteLine($"{Name} collided with {other.Name}");
+            BlockPath(other);
         }
-        // 3D Collision Detection
-        else {
-            // For 3D, we use a more complex collision detection
-            
-            // Here we calculate the distance between the centers of the two entities
-            Vector3 thisCenter = new Vector3((float)X + Width / 2f, (float)Y + Height / 2f, (float)Z + Width / 2f);
-            
-            // Assuming other entity has the same properties for simplicity
-            Vector3 otherCenter = new Vector3((float)other.X + other.Width / 2f, (float)other.Y + other.Height / 2f, (float)other.Z + other.Width / 2f);
-            
-            // Calculate the distance between the two centers
-            float distance = Vector3.Distance(thisCenter, otherCenter);
-            float combinedRadius = (Width + other.Width) / 2f; // Assuming both entities are cubes for simplicity
-            
-            // Check if the distance is less than the combined radius of the two entities
-            if (distance < combinedRadius) {
-                Console.WriteLine($"{Name} collided with {other.Name}");
-                BlockPath(other);
-            }
-        }
+        
     }
     
     /// <summary>
@@ -155,54 +78,9 @@ public abstract class Entity {
     /// </summary>
     /// <param name="other"></param>
     private void BlockPath(Entity other) {
-        if (Core.Dimension == GameDimension.TwoD) {
-            // TODO: Implement 2D collision blocking logic
-        }
-        else {
-            // TODO: Implement 3D collision blocking logic
-        }
+        // TODO: Implement path blocking
     }
     
-    /// <summary>
-    /// This method handles gravity effects on the entity.
-    /// </summary>
-    /// <param name="deltaTime"></param>
-    private void HandleGravity(float deltaTime) {
-        if (!Core.EnableGravity) {
-            VerticalVelocity = 0;
-            return;
-        }
-
-        if (IsOnGround() && VerticalVelocity >= 0) {
-            VerticalVelocity = 0;
-            Y = 0;
-            return;
-        }
-
-        double gravity = Configuration.Gravity;
-        double luft = 1.2041;
-        
-        double airResistanceCoefficient = luft * 1.5 * 1;
-
-        double dragForce = (airResistanceCoefficient * VerticalVelocity * VerticalVelocity) / 2;
-
-        if (VerticalVelocity < 0) {
-            dragForce = -dragForce;
-        }
-
-        double acceleration = (-gravity - dragForce / Mass);
-
-        VerticalVelocity += acceleration * deltaTime;
-        Y += VerticalVelocity * deltaTime;
-
-        if (Y <= 0) {
-            Y = 0;
-            if (VerticalVelocity < 0) VerticalVelocity = 0;
-        }
-    }
-
-
-
     protected bool IsOnGround() {
         return Y <= 0;
     }
@@ -274,15 +152,6 @@ public abstract class Entity {
     public double Y { get; protected set; }
 
     /// <summary>
-    /// This is the Entity's Z-Position.
-    /// It's only used in the 3D-Environment.
-    /// </summary>
-    public double Z {
-        get;
-        set;
-    } = 0;
-
-    /// <summary>
     /// This is the Entity's Width. It is used to determine the size of the Entity and their Hitbox in the game world.
     /// </summary>
     public int Width { get; set; }
@@ -291,28 +160,4 @@ public abstract class Entity {
     /// This is the Entity's Height. It is used to determine the size of the Entity and their Hitbox in the game world.
     /// </summary>
     public int Height { get; set; }
-
-    /// <summary>
-    /// Vertical velocity for gravity effects. It is used to simulate falling and jumping.
-    /// </summary>
-    protected double VerticalVelocity {
-        get;
-        set;
-    }
-
-    /// <summary>
-    /// This is the gravity constant used for the Entity. It is used to simulate gravity effects on the Entity.
-    /// </summary>
-    public double Gravity {
-        get;
-        set;
-    } = 0;
-
-    /// <summary>
-    /// This is the jump force applied to the Entity when jumping. It is used to simulate jumping effects.
-    /// </summary>
-    protected double JumpHeight {
-        get;
-        set;
-    } = 0f;
 }

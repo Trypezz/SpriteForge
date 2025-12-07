@@ -1,7 +1,7 @@
 # SpriteForge – A Game Engine Framework
 ## GameDev – The Way It Should Feel!
 
-SpriteForge is a lightweight 2D/3D game engine for C# that feels like a framework.
+SpriteForge is a lightweight 2D game engine for C# that feels like a framework.
 It’s a code-first engine built for creativity, not complexity.
 With SpriteForge, you can build games in minutes – and learn how they work as you go.
 Based on the powerful [Raylib](https://www.raylib.com/) library, SpriteForge simplifies the process of building games, especially for beginners and rapid prototyping.
@@ -29,10 +29,9 @@ By handling the essentials automatically, SpriteForge lets you focus on experime
 - A C# IDE (e.g. Visual Studio, Rider, etc.)
 
 ## Current Highlight Features
-- Easy 2D and 3D rendering
+- Easy 2D rendering
 - Built-in entity system
 - Simple camera controls
-- Physics & collision handling
 - Rapid prototyping support
 
 ## Future Plans
@@ -41,7 +40,7 @@ By handling the essentials automatically, SpriteForge lets you focus on experime
 - improved physics
 - Sprite handling
 - Music/Sound handling
-- 3D Model Support (from Blender etc...)
+- Proper 3D support
 
 ## WIP (Work in Progress)
 SpriteForge is a fun project, so it's still expanding.
@@ -57,8 +56,7 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
 
 ## Table of Contents
 1. [Getting Started](#getting-started)
-2. [2D and 3D](#2d-and-3d)
-   1. [Render Distance](#render-distance)
+2. [Check if SpriteForge is working](#Check-if-SpriteForge-is-working)
 3. [Entity System](#entity-system)
    1. [Making Entities Visible](#making-entities-visible)
    2. [Custom Entities](#custom-entities)
@@ -66,35 +64,14 @@ If you use an SpriteForge object or creator just press the dot and look what Spr
 ---
 
 # Getting Started
-If you're using `Jetbrains Rider IDE` do this:
-
-- First get the `SpriteForge.nupkg` [here](https://github.com/Trypezz/SpriteForge/releases)!
-- Create a new folder in your Project called `packages`
-- Move `SpriteForge.nupkg` into the `packages` folder
-- Back in your IDE `Right-Click` on your solution
-- Click on `Manage NuGet Packages`
-- In the new menu below, click on `Sources` then `double-click` your `NuGet.Config Path` should look like this:
-    ```bash
-  C:\Users\USERNAME\AppData\Roaming\NuGet\NuGet.Config 
-    ```
-- Now a new file should appear above the menu. Put the following line into the `packageSources` Section:
-    ```xml
-        <add key="repositoryPath" value="C:Path\to\your\packages\folder" />
-    ```
-#### ⚠️ IMPORTANT: Do not forget to change the path to your `packages`-Folder you've created before! Do not forget that this is a global configuration file! Every other project that uses `NuGet` can use these folders to get packages!
-
-- Now, open the Terminal with `Alt + F12` or by clicking the Terminal-Icon on the bottom-left.
-- Move into the folder where your `.csproj`-File is in with:
-  ```bash
-  cd folder/with/.csproj
-    ```
-#### ⚠️ IMPORTANT: Do not forget to change the path to your folder where your `.csproj`-File is in!
-
-- Then paste the following command like it is inside your Terminal:
-  ```bash
-  dotnet add package SpriteForge
-    ```
-- DONE!
+- Clone this repo
+- Open it in your IDE
+- Create a new project within that solution
+- right-click your project
+- Click 'Add'
+- Click 'Reference...'
+- Choose 'SpriteForge' (not your project)
+- DONE. Now you can just call SpriteForge functions
   
 ---
 
@@ -117,47 +94,7 @@ public class Application {
 
 This will start a default SpriteForge environment in 2D. You can move the cam with `W A S D`. If you use the `Mouse Wheel` you can zoom in and out.
 
-# 2D and 3D
-If you want to make a 3D game just tell the `Core` to do that, like this:
-
-```csharp
-Core sf = new SpriteForgeInitializer()
-    .RenderIn3D(true)
-    .Create();
-
-sf.Run();
-```
-#### ⚠️ IMPORTANT: Remember that the Z and Y axis are swapped in 3D. Y-axis is height (up and down) and Z-axis is depth (forwards and backwards)
-
-Now SpriteForge will initialize a 3D environment for you. You can move the camera just like in the 2D environment and rotate your view by holding the `Right Mouse Button` and moving the mouse.
-If no player entity is present the camera is free and rotates around itself instead of around a fixed point. Use the `Mouse Wheel` to zoom in and out.
-
 #### ⚠️ IMPORTANT: If you want to have back the default values than just remove the options you want to revert in your Creators!
-
-## Render Distance
-If you think you might need to see further you can easily adjust the `Render Distance`. Be aware that this could lead to performance issues.
-Tell the `Core` to increase (or decrease) your `Render Distance` like this:
-
-```csharp
-Core sf = new SpriteForgeInitializer()
-    .RenderIn3D(true)
-    .SetRenderDistance(2500) // This means you can look 2500 pixels into the distance.
-    .Create();
-
-sf.Run();
-```
-
-If you want make moon gravity or something else, tell the `Core` to increase (or decrease) the gravity:
-
-```csharp
-Core sf = new SpriteForgeInitializer()
-    .RenderIn3D(true)
-    .SetGravity(5) // This will set the gravity (Force of the gravity in pixels) 9.81 is the Default.
-    .Create();
-
-sf.Run();
-```
-#### ⚠️ IMPORTANT: If you set this value higher that 10 you maybe not be able to jump at all!
 
 # Entity System
 SpriteForge uses an Entity System as a base for any Object. For example the Player. SpriteForge provides an `EntityCreator` that can be used to build a base Entity.
@@ -167,12 +104,10 @@ Here is how you use it:
 Entity player = new EntityCreator()
     .SetName("Hero")
     .SetMaxHp(100)
-    //                         X             Y                Z
-    .SetPosition(Configuration.WorldCenterX, 0, Configuration.WorldCenterZ) // if you are in a "2D environment use SetPosition(x, y);
+    //                         X                           Y
+    .SetPosition(Configuration.WorldCenterX, Configuration.WorldCenterY )
     .SetControllable(true) // this is to be able to control this entity
     .SetCollidable(true) // For Collision Detection
-    .SetMass(50) // For "weight" so the physics work properly (Default: 50)
-    .SetJumpForce(700) // This will set the JumpForce for Entities. (Same as gravity: It's more like a force than actual pixels) 700 is the Default!
     .Create<Player>(); // Here you can specify what type of entity you want to create
 ```
 
@@ -195,9 +130,6 @@ or with this you can add multiple Entities at once:
 sf.AddEntities(player, npc1, npc2...); // etc
 ```
 
-Now you should see the Player and you can control it. The cam is fixed to the player. You can use `Spacebar` to Jump.
-If you are in DebugMode you can press `G` to toggle gravity. Holding `Spacebar` makes you fly upwards with your entity and `Left Shift` to move downwards if gravity is disabled. 
-
 ## Custom Entities
 So I guess you want to create your own Entities. Maybe an NPC. So let's do that its quite simple.
 #### ⚠️ IMPORTANT: Keep in mind that this is a blueprint for all entities. They have to be inside your constructor, no matter if you need or use them! It is to make any type of Entity easier.
@@ -214,12 +146,9 @@ public class NPC : Entity {
         bool isControllable,
         int x,
         int y,
-        int z,
         int width,
-        int height,
-        double jumpforce, // Crucial for creating 'living' Entities
-        double mass) : // Crucial for physics
-        base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, mass) {
+        int height
+        base(name, hp, maxHp, isCollidable, isControllable, x, y, width, height) {
     }
 }
 ```

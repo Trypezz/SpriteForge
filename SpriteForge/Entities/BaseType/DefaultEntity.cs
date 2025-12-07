@@ -1,6 +1,4 @@
-﻿using System.Numerics;
-using Raylib_cs;
-using SpriteForge.Config.Core;
+﻿using Raylib_cs;
 
 namespace SpriteForge.Entities.BaseType;
 
@@ -17,44 +15,28 @@ public class DefaultEntity : Entity {
         bool isControllable,
         double x,
         double y,
-        double z,
         int width,
-        int height,
-        double jumpforce,
-        double weight)
-        : base(name, hp, maxHp, isCollidable, isControllable, x, y, z, width, height, jumpforce, weight) {
+        int height)
+        : base(name, hp, maxHp, isCollidable, isControllable, x, y,width, height) {
         // Initialize default entity properties if needed
     }
 
-    public override void Update(float deltaTime, Camera3D cam) {
+    public override void Update(float deltaTime) {
         // Default update logic for entities
     }
 
     public override void Render() {
         // Render a placeholder for unregistered entities
-        if (SpriteForge.Core.Dimension == GameDimension.ThreeD) {
-            Raylib.DrawCube(
-                new Vector3((float)X + Width / 2f, (float)Y + Height / 2f, (float)Z + Width / 2f),
-                Width, Height, Width,
-                Color.Red
-            );
-            Raylib.DrawCubeWires(
-                new Vector3((float)X + Width / 2f, (float)Y + Height / 2f, (float)Z + Width / 2f),
-                Width + 1, Height + 1, Width + 1,
-                Color.Blue
-            );
-        } else {
-            Raylib.DrawRectangle(
-                (int)X, (int)Y, Width, Height,
-                Color.Red
-            );
-            Raylib.DrawRectangleLines(
-                (int)X, (int)Y,
-                Width + 1,
-                Height + 1
-                , Color.Blue
-            );
-        }
+        Raylib.DrawRectangle(
+            (int)X, (int)Y, Width, Height,
+            Color.Red
+        );
+        Raylib.DrawRectangleLines(
+            (int)X, (int)Y,
+            Width + 1,
+            Height + 1
+            , Color.Blue
+        );
     }
     
 }

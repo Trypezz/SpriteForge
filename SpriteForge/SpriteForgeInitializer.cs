@@ -1,5 +1,4 @@
 ﻿using SpriteForge.Config;
-using SpriteForge.Config.Core;
 
 namespace SpriteForge;
 
@@ -15,20 +14,11 @@ public class SpriteForgeInitializer {
     private bool _showFps = Configuration.ShowFps;
     // This is mostly for experienced users
     private bool _enableLowLevelLogs = Configuration.EnableLowLevelLogs;
-    private GameDimension _dimension = Configuration.Dimension;
     private bool _vsync = Configuration.VSyncEnabled;
     
     private int _worldWidth = Configuration.WorldWidth;
     private int _worldHeight = Configuration.WorldHeight;
-    private int _worldDepth = Configuration.WorldDepth;
     
-    // gravity settings
-    private bool _enableGravity = Configuration.EnableGravity;
-    private double _gravity = Configuration.Gravity;
-    
-    // Render distance settings for 3D games
-    private double _nearPlane = Configuration.NearPlane;
-    private double _farPlane = Configuration.FarPlane;
     private bool _fullscreen = Configuration.IsFullscreen;
     
     /// <summary>
@@ -38,28 +28,6 @@ public class SpriteForgeInitializer {
     /// <returns>The current instance of SpriteForgeInitializer</returns>
     public SpriteForgeInitializer SetWidth(int width) {
         _width = width;
-        return this;
-    }
-    
-    /// <summary>
-    /// This is the option to enable or disable gravity. (Default: true)
-    /// </summary>
-    /// <param name="enable"></param>
-    /// <returns></returns>
-    public SpriteForgeInitializer EnableGravity(bool enable) {
-        _enableGravity = enable;
-        return this;
-    }
-    
-    /// <summary>
-    /// This sets the gravity value for the game world. Default is 5, which means 5 pixels per second.
-    /// </summary>
-    /// <param name="gravity"></param>
-    /// <para>It's more like a base force than actual pixels</para>
-    /// <para>Just experiment with it :D</para>
-    ///<returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetGravity(double gravity) {
-        _gravity = gravity;
         return this;
     }
     
@@ -106,28 +74,6 @@ public class SpriteForgeInitializer {
     }
     
     /// <summary>
-    /// Sets the camera near and far clip planes. This is only used for 3D games and determines the rendering distance. Here is the nearClipPlane included if you want to set it manually.
-    /// </summary>
-    /// <param name="near">Near clip plane distance (How close the camera can be to objects)</param>
-    /// <param name="far">Far clip plane distance (How far the camera can see)</param>
-    /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetRenderRange(double near, double far) {
-        _nearPlane = near;
-        _farPlane = far;
-        return this;
-    }
-    
-    /// <summary>
-    /// This is only used for 3D games and determines the rendering distance.
-    /// </summary>
-    /// <param name="distance">Distance in pixels (how far the camera can see)</param>
-    /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetRenderDistance(int distance) {
-        _farPlane = distance;
-        return this;
-    }
-    
-    /// <summary>
     /// Sets whether VSync is enabled or disabled. VSync synchronizes the frame rate of the game with the monitor's refresh rate to prevent screen tearing.
     /// <para>NEVER DISABLE WITH UNLIMITED FRAMERATE! Your keyboard will not be recognized because the frame is too fast to handle your input.</para>
     /// </summary>
@@ -147,16 +93,6 @@ public class SpriteForgeInitializer {
     public SpriteForgeInitializer SetWorldSize(int width, int height) {
         _worldWidth = width;
         _worldHeight = height;
-        return this;
-    }
-
-    /// <summary>
-    /// Sets the depth of the world (only used for 3D games).
-    /// </summary>
-    /// <param name="depth">World depth</param>
-    /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer SetWorldDepth(int depth) {
-        _worldDepth = depth;
         return this;
     }
     
@@ -195,16 +131,6 @@ public class SpriteForgeInitializer {
         _enableLowLevelLogs = enable;
         return this;
     }
-
-    /// <summary>
-    /// Choose the game dimension (2D or 3D).
-    /// </summary>
-    /// <param name="enable">Sets whether the game should render in 3D or 2D</param>
-    /// <returns>The current instance of SpriteForgeInitializer</returns>
-    public SpriteForgeInitializer RenderIn3D(bool enable) {
-        _dimension = enable ? GameDimension.ThreeD : GameDimension.TwoD;
-        return this;
-    }
     
     /// <summary>
     /// Creates a new instance of the SpriteForge class with the configured values.
@@ -218,16 +144,10 @@ public class SpriteForgeInitializer {
             _targetFps,
             _showFps,
             _enableLowLevelLogs,
-            _dimension,
             _worldWidth,
             _worldHeight,
-            _worldDepth,
-            _nearPlane,
-            _farPlane,
             _vsync,
-            _fullscreen,
-            _gravity,
-            _enableGravity
+            _fullscreen
             );
     }
 }

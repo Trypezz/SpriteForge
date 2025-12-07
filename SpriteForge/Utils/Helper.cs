@@ -36,19 +36,6 @@ public static class Helper {
         /// <summary>
         /// This returns the Players position in the World
         /// </summary>
-        /// <returns>Vector3 with the Players position</returns>
-        public static Vector3 GetEntityCenter3D(Entity entity) {
-            float depth = entity.Width; // Is only a cube at the moment.
-            return new Vector3(
-                (float)entity.X + entity.Width * 0.5f,
-                (float)entity.Y + entity.Height * 0.5f,
-                (float)entity.Z + depth * 0.5f
-            );
-        }
-
-        /// <summary>
-        /// This returns the Players position in the World
-        /// </summary>
         /// <returns>Vector2 with the Player position</returns>
         public static Vector2 GetEntityCenter2D(Entity entity) {
             return new Vector2(
