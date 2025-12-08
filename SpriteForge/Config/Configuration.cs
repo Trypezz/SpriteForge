@@ -12,13 +12,13 @@ public static class Configuration {
     /// This is the default Window Width for the SpriteForge Engine.
     /// </summary>
     /// <para>Can be changed via SpriteForgeInitializer!</para>
-    public static int WindowWidth { get; set; } = 1920;
+    public static int WindowWidth { get; set; } = 800;
     
     /// <summary>
     /// This is the default Window Height for the SpriteForge Engine.
     /// <para>Can be changed via SpriteForgeInitializer!</para>
     /// </summary>
-    public static int WindowHeight { get; set; } = 1080;
+    public static int WindowHeight { get; set; } = 600;
     
     /// <summary>
     /// This is the default Window Title for the SpriteForge Engine.
@@ -49,7 +49,7 @@ public static class Configuration {
     /// This is the default option for enabling the DebugMode for the SpriteForge Engine.
     /// <para>Can't be changed via SpriteForgeInitializer yet!</para>
     /// </summary>
-    public static bool EnableDebugMode { get; set; } = true; // Default for enabling Debug Mode
+    public static bool IsDebug { get; set; } = false; // Default for disabled Debug Mode
     
     // Size of the world the game takes place in
     /// <summary>

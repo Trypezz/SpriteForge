@@ -15,8 +15,8 @@ public class DefaultEntity : Entity {
         bool isControllable,
         double x,
         double y,
-        int width,
-        int height)
+        double width,
+        double height)
         : base(name, hp, maxHp, isCollidable, isControllable, x, y,width, height) {
         // Initialize default entity properties if needed
     }
@@ -28,13 +28,13 @@ public class DefaultEntity : Entity {
     public override void Render() {
         // Render a placeholder for unregistered entities
         Raylib.DrawRectangle(
-            (int)X, (int)Y, Width, Height,
+            (int)X, (int)Y, (int)Width, (int)Height,
             Color.Red
         );
         Raylib.DrawRectangleLines(
             (int)X, (int)Y,
-            Width + 1,
-            Height + 1
+            (int)Width + 1,
+            (int)Height + 1
             , Color.Blue
         );
     }

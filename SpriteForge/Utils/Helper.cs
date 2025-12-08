@@ -39,8 +39,8 @@ public static class Helper {
         /// <returns>Vector2 with the Player position</returns>
         public static Vector2 GetEntityCenter2D(Entity entity) {
             return new Vector2(
-                (float)entity.X + entity.Width * 0.5f,
-                (float)entity.Y + entity.Height * 0.5f
+                (float)(entity.X + entity.Width * 0.5f),
+                (float)(entity.Y + entity.Height * 0.5f)
             );
         }
     }

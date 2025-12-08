@@ -13,9 +13,11 @@ namespace SpriteForge;
 /// All values are provided by the SpriteForgeInitializer
 /// </summary>
 public class Core {
-    private int _height;
-    private int _width;
-    private readonly string _title;
+    private string _os = Environment.OSVersion.ToString();
+    
+    private int _windowHeight;
+    private int _windowWidth;
+    private readonly string _windowTitle;
     private int _targetFps;
     private bool _showFps;
     private readonly bool _fullscreen;
@@ -40,7 +42,7 @@ public class Core {
     /// <summary>
     /// Initialize a SpriteForge-Window with custom values.
     /// </summary>
-    public Core(int width, int height, string title, int targetFps, bool showFps, bool enableLowLevelLogs,
+    public Core(int windowWidth, int windowHeight, string windowTitle, int targetFps, bool showFps, bool enableLowLevelLogs,
         int worldWidth, int worldHeight, bool vsync, bool fullscreen) {
         _targetFps = targetFps;
         _showFps = showFps;
@@ -51,9 +53,9 @@ public class Core {
         _worldHeight = worldHeight;
 
         // Window related stuff
-        _width = width;
-        _height = height;
-        _title = title;
+        _windowWidth = windowWidth;
+        _windowHeight = windowHeight;
+        _windowTitle = windowTitle;
         _vsync = vsync;
         _fullscreen = fullscreen;
         
@@ -93,8 +95,13 @@ public class Core {
     /// <para>Set the Target FPS</para>
     /// </summary>
     private void InitSpriteForge() {
+        if (_os.ToLowerInvariant().StartsWith("unix")) {
+            _os = "Linux " + _os;
+        }
+        
         PrintBanner();
         Console.WriteLine("[SpriteForge] Initiating SpriteForge...");
+        Console.WriteLine("[SpriteForge] OS: " + _os);
         if (!_enableLowLevelLogs) {
             Console.WriteLine("[SpriteForge] Low-Level-Logs: Disabled");
             Raylib.SetTraceLogLevel(TraceLogLevel.None);
@@ -112,12 +119,12 @@ public class Core {
         }
         
         
-        Raylib.InitWindow(_width, _height, _title);
+        Raylib.InitWindow(_windowWidth, _windowHeight, _windowTitle);
         
         if (_fullscreen) {
-            _width = Raylib.GetMonitorWidth(0);
-            _height = Raylib.GetMonitorHeight(0);
-            Raylib.SetWindowSize(_width, _height);
+            _windowWidth = Raylib.GetMonitorWidth(0);
+            _windowHeight = Raylib.GetMonitorHeight(0);
+            Raylib.SetWindowSize(_windowWidth, _windowHeight);
             Raylib.ToggleFullscreen();
             Console.WriteLine("[SpriteForge] Fullscreen: Enabled");
         }
@@ -126,21 +133,21 @@ public class Core {
         }
         
         Console.WriteLine("[SpriteForge] Window Initialized");
-        Console.WriteLine("[SpriteForge] Window Dimensions: " + _width + "x" + _height);
-        Console.WriteLine("[SpriteForge] Window Title: " + _title);
+        Console.WriteLine("[SpriteForge] Window Dimensions: " + _windowWidth + "x" + _windowHeight);
+        Console.WriteLine("[SpriteForge] Window Title: " + _windowTitle);
         Raylib.InitAudioDevice();
         Console.WriteLine("[SpriteForge] Audio Initialized");
         Raylib.SetTargetFPS(_targetFps);
         Console.WriteLine("[SpriteForge] TargetFPS: " + _targetFps);
 
-        Vector2 cameraOffset = new Vector2(_width * 0.5f, _height * 0.5f);
+        Vector2 cameraOffset = new Vector2(_windowWidth * 0.5f, _windowHeight * 0.5f);
         Vector2 cameraTarget = _player != null ? Helper.Utility.GetEntityCenter2D(_player) : new Vector2(Configuration.WorldCenterX, Configuration.WorldCenterY);
 
         _camera2D = new Camera2D {
             Offset = cameraOffset,
             Target = cameraTarget,
             Rotation = 0,
-            Zoom = 50f
+            Zoom = 25f
         };
     }
 
@@ -205,8 +212,8 @@ public class Core {
         }
         
         Vector2 target = new Vector2(
-            (float)_player.X + _player.Width / 2f,
-            (float)_player.Y + _player.Height / 2f
+            (float)(_player.X + _player.Width / 2f),
+            (float)(_player.Y + _player.Height / 2f)
         );
 
         _camera2D.Target = Vector2.Lerp(_camera2D.Target, target, framerateFix);
@@ -225,18 +232,17 @@ public class Core {
                 ShowEntityError();
                 continue;
             }
-
             entity.Render();
         }
 
-        if (Configuration.EnableDebugMode) {
+        if (Configuration.IsDebug) {
             DrawWorldGrid2D();
         }
 
         Raylib.EndMode2D();
         
         if (_showFps) {
-            Raylib.DrawFPS((int)(_width * 0.02), (int)(_height * 0.02));
+            Raylib.DrawFPS((int)(_windowWidth * 0.02), (int)(_windowHeight * 0.02));
         }
         
         Raylib.EndDrawing();

@@ -22,6 +22,15 @@ public class SpriteForgeInitializer {
     private bool _fullscreen = Configuration.IsFullscreen;
     
     /// <summary>
+    /// Enables DebugMode. Renders for example a grid.
+    /// </summary>
+    /// <returns>The current instance of SpriteForgeInitializer</returns>
+    public SpriteForgeInitializer EnableDebugMode() {
+        Configuration.IsDebug = true;
+        return this;
+    }
+    
+    /// <summary>
     /// Sets the width of the window.
     /// </summary>
     /// <param name="width">The desired width of the window</param>

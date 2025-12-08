@@ -19,12 +19,12 @@ public abstract class Entity {
     /// <summary>
     /// This is the Entity's Hitbox. It is used to determine the collision area of the Entity in the game world.
     /// </summary>
-    private Rectangle Hitbox => new Rectangle((int)X, (int)Y, Width, Height);
+    private Rectangle Hitbox => new Rectangle((int)X, (int)Y, (int)Width, (int)Height);
     
     /// <summary>
     /// This is the Entity's Base Constructor. It initializes the Entity with basic properties such as name, health, position, size, and physics properties.
     /// </summary>
-    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, double x, double y, int width, int height) {
+    protected Entity (string name, int hp, int maxHp, bool isCollidable, bool isControllable, double x, double y, double width, double height) {
         Name = name;
         this._hp = hp;
         this.MaxHp = maxHp;
@@ -51,9 +51,9 @@ public abstract class Entity {
     /// </summary>
     public virtual void Render() {
         // Default render logic, can be overridden by derived classes
-        Raylib.DrawRectangleRec(new Rectangle((float)X, (float)Y, Width, Height), Color);
-        if (Configuration.EnableDebugMode) {
-            Raylib.DrawRectangleLines((int)X, (int)Y, Width , Height, Color.Red);
+        Raylib.DrawRectangleRec(new Rectangle((float)X, (float)Y, (float)Width, (float)Height), Color);
+        if (Configuration.IsDebug) {
+            Raylib.DrawRectangleLines((int)X, (int)Y, (int)Width , (int)Height, Color.Red);
         }
     }
     
@@ -154,10 +154,10 @@ public abstract class Entity {
     /// <summary>
     /// This is the Entity's Width. It is used to determine the size of the Entity and their Hitbox in the game world.
     /// </summary>
-    public int Width { get; set; }
+    public double Width { get; set; }
 
     /// <summary>
     /// This is the Entity's Height. It is used to determine the size of the Entity and their Hitbox in the game world.
     /// </summary>
-    public int Height { get; set; }
+    public double Height { get; set; }
 }

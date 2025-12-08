@@ -11,10 +11,8 @@ public class NPC : Entity {
         bool isControllable,
         double x,
         double y,
-        int width,
-        int height,
-        double jumpforce,
-        double weight) :
+        double width,
+        double height) :
         base(name, hp, maxHp, isCollidable, isControllable, x, y, width, height) {
     }
     
