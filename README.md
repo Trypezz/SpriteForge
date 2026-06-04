@@ -1,9 +1,8 @@
 # SpriteForge – A Game Engine Framework
-## GameDev – The Way It Should Feel!
 
-<div align="right"
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=Trypezz.SpriteForge&"  />
-</div>
+<img align="right" src="https://visitor-badge.laobi.icu/badge?page_id=Trypezz.SpriteForge&"  />
+
+## GameDev – The Way It Should Feel!
 
 SpriteForge is a lightweight 2D game engine for C# that feels like a framework.
 It’s a code-first engine built for creativity, not complexity.
