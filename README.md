@@ -2,6 +2,11 @@
 
 <img align="right" src="https://visitor-badge.laobi.icu/badge?page_id=Trypezz.SpriteForge&"  />
 
+
+# Archived
+I archived this repo because I don't find the time or motivation to continue this project.
+
+
 ## GameDev – The Way It Should Feel!
 
 SpriteForge is a lightweight 2D game engine for C# that feels like a framework.
